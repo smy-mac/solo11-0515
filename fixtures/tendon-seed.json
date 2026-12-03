@@ -1,0 +1,101 @@
+{
+  "scenario": "training",
+  "calibrations": [
+    {
+      "id": "cal-L",
+      "jack": "jack-L",
+      "version": "v1",
+      "interval": [
+        0,
+        10
+      ],
+      "k": 2,
+      "b": 0
+    },
+    {
+      "id": "cal-R",
+      "jack": "jack-R",
+      "version": "v1",
+      "interval": [
+        0,
+        10
+      ],
+      "k": 2,
+      "b": 0
+    }
+  ],
+  "tendons": [
+    {
+      "id": "T1",
+      "version": "v1",
+      "ends": {
+        "L": {
+          "anchor": "anchor-L",
+          "jack": "jack-L",
+          "slip": [
+            0,
+            2
+          ],
+          "stiffness": 2,
+          "tolerance": 1
+        },
+        "R": {
+          "anchor": "anchor-R",
+          "jack": "jack-R",
+          "slip": [
+            0,
+            2
+          ],
+          "stiffness": 2,
+          "tolerance": 1
+        }
+      },
+      "cut": 20,
+      "length": 40,
+      "segments": [
+        {
+          "interval": [
+            0,
+            20
+          ],
+          "area": 2,
+          "modulus": 10,
+          "r": 1
+        },
+        {
+          "interval": [
+            20,
+            40
+          ],
+          "area": 2,
+          "modulus": 10,
+          "r": "4/5"
+        }
+      ],
+      "levels": [
+        {
+          "L": [
+            8,
+            8
+          ],
+          "R": [
+            8,
+            8
+          ],
+          "difference": 1
+        },
+        {
+          "L": [
+            20,
+            20
+          ],
+          "R": [
+            20,
+            20
+          ],
+          "difference": 1
+        }
+      ]
+    }
+  ]
+}

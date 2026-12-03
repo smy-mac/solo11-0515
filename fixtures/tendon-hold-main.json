@@ -1,0 +1,242 @@
+{
+  "seed": "tendon-hold-seed.json",
+  "actions": [
+    {
+      "command": "tendon step",
+      "payload": {
+        "request": "e1",
+        "minute": 0,
+        "seq": 1,
+        "tendon": "T1",
+        "level": 1,
+        "side": "L",
+        "pressure": 4,
+        "jack": "jack-L"
+      },
+      "expect": "ok"
+    },
+    {
+      "command": "tendon step",
+      "payload": {
+        "request": "e2",
+        "minute": 0,
+        "seq": 2,
+        "tendon": "T1",
+        "level": 2,
+        "side": "L",
+        "pressure": 10,
+        "jack": "jack-L"
+      },
+      "expect": "refused",
+      "reason": "out_of_step_or_duplicate_side"
+    },
+    {
+      "command": "tendon step",
+      "payload": {
+        "request": "e3",
+        "minute": 0,
+        "seq": 3,
+        "tendon": "T1",
+        "level": 1,
+        "side": "R",
+        "pressure": 4,
+        "jack": "jack-R"
+      },
+      "expect": "ok"
+    },
+    {
+      "command": "tendon step",
+      "payload": {
+        "request": "e4",
+        "minute": 0,
+        "seq": 4,
+        "tendon": "T1",
+        "level": 2,
+        "side": "L",
+        "pressure": 10,
+        "jack": "jack-L"
+      },
+      "expect": "ok"
+    },
+    {
+      "command": "tendon step",
+      "payload": {
+        "request": "e5",
+        "minute": 0,
+        "seq": 5,
+        "tendon": "T1",
+        "level": 2,
+        "side": "R",
+        "pressure": 10,
+        "jack": "jack-R"
+      },
+      "expect": "ok"
+    },
+    {
+      "command": "tendon assess",
+      "payload": {
+        "request": "e6",
+        "minute": 1,
+        "seq": 6,
+        "tendon": "T1",
+        "elongation": {
+          "L": 18,
+          "R": 16
+        }
+      },
+      "expect": "refused",
+      "reason": "elongation_missing_or_outside_tolerance"
+    },
+    {
+      "command": "tendon lock",
+      "payload": {
+        "request": "e7",
+        "minute": 1,
+        "seq": 7,
+        "tendon": "T1",
+        "slip": {
+          "L": 2,
+          "R": 1
+        },
+        "witness": "lock witness",
+        "receipt": "r7"
+      },
+      "expect": "refused",
+      "reason": "anchorage_not_authorized"
+    },
+    {
+      "command": "tendon unload",
+      "payload": {
+        "request": "e8",
+        "minute": 2,
+        "seq": 8,
+        "tendon": "T1",
+        "ends": {
+          "L": "unloaded L",
+          "R": "unloaded R"
+        },
+        "receipt": "r8"
+      },
+      "expect": "ok"
+    },
+    {
+      "command": "tendon step",
+      "payload": {
+        "request": "e9",
+        "minute": 2,
+        "seq": 9,
+        "tendon": "T1",
+        "level": 1,
+        "side": "L",
+        "pressure": 4,
+        "jack": "jack-L"
+      },
+      "expect": "ok"
+    },
+    {
+      "command": "tendon step",
+      "payload": {
+        "request": "e10",
+        "minute": 2,
+        "seq": 10,
+        "tendon": "T1",
+        "level": 1,
+        "side": "R",
+        "pressure": 4,
+        "jack": "jack-R"
+      },
+      "expect": "ok"
+    },
+    {
+      "command": "tendon step",
+      "payload": {
+        "request": "e11",
+        "minute": 2,
+        "seq": 11,
+        "tendon": "T1",
+        "level": 2,
+        "side": "L",
+        "pressure": 10,
+        "jack": "jack-L"
+      },
+      "expect": "ok"
+    },
+    {
+      "command": "tendon step",
+      "payload": {
+        "request": "e12",
+        "minute": 2,
+        "seq": 12,
+        "tendon": "T1",
+        "level": 2,
+        "side": "R",
+        "pressure": 10,
+        "jack": "jack-R"
+      },
+      "expect": "ok"
+    },
+    {
+      "command": "tendon assess",
+      "payload": {
+        "request": "e13",
+        "minute": 2,
+        "seq": 13,
+        "tendon": "T1",
+        "elongation": {
+          "L": 20,
+          "R": 16
+        }
+      },
+      "expect": "ok"
+    },
+    {
+      "command": "tendon lock",
+      "payload": {
+        "request": "e14",
+        "minute": 2,
+        "seq": 14,
+        "tendon": "T1",
+        "slip": {
+          "L": 3,
+          "R": 1
+        },
+        "witness": "lock witness",
+        "receipt": "r14"
+      },
+      "expect": "refused",
+      "reason": "slip_outside_window"
+    },
+    {
+      "command": "tendon lock",
+      "payload": {
+        "request": "e15",
+        "minute": 2,
+        "seq": 15,
+        "tendon": "T1",
+        "slip": {
+          "L": 2,
+          "R": 1
+        },
+        "witness": "lock witness",
+        "replaces": "e14",
+        "receipt": "r15"
+      },
+      "expect": "ok"
+    },
+    {
+      "command": "tendon step",
+      "payload": {
+        "request": "e16",
+        "minute": 10,
+        "seq": 16,
+        "tendon": "T2",
+        "level": 1,
+        "side": "L",
+        "pressure": 4,
+        "jack": "jack-L"
+      },
+      "expect": "refused",
+      "reason": "invalid_calibration_or_force"
+    }
+  ]
+}

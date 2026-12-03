@@ -1,0 +1,107 @@
+{
+  "seed": "missing-seed.json",
+  "actions": [
+    {
+      "command": "support load",
+      "payload": {
+        "request": "e1",
+        "minute": 0,
+        "seq": 1,
+        "stage": "S1",
+        "column": "beam",
+        "action": "add",
+        "value": 60,
+        "receipt": "r1"
+      },
+      "expect": "ok"
+    },
+    {
+      "command": "support observe",
+      "payload": {
+        "request": "e2",
+        "minute": 0,
+        "seq": 2,
+        "stage": "S1",
+        "reactions": {
+          "A": 20,
+          "B": 20,
+          "C": 20
+        }
+      },
+      "expect": "ok"
+    },
+    {
+      "command": "support transfer plan",
+      "payload": {
+        "request": "e3",
+        "minute": 0,
+        "seq": 3,
+        "stage": "S1",
+        "support": "C"
+      },
+      "expect": "refused",
+      "reason": "target_reactions_unacceptable"
+    },
+    {
+      "command": "support transfer confirm",
+      "payload": {
+        "request": "e4",
+        "minute": 0,
+        "seq": 4,
+        "stage": "S1",
+        "support": "C",
+        "plan": "e3",
+        "generation": 1,
+        "reactions": {
+          "A": 37,
+          "B": 23
+        },
+        "witness": "release witness",
+        "receipt": "r4"
+      },
+      "expect": "ok"
+    },
+    {
+      "command": "support transfer plan",
+      "payload": {
+        "request": "e5",
+        "minute": 0,
+        "seq": 5,
+        "stage": "S1",
+        "support": "B"
+      },
+      "expect": "refused",
+      "reason": "stage_paused_or_closed"
+    },
+    {
+      "command": "support reinstall",
+      "payload": {
+        "request": "e6",
+        "minute": 0,
+        "seq": 6,
+        "stage": "S1",
+        "support": "C",
+        "generation": 1,
+        "witness": "reinstall witness",
+        "receipt": "r6"
+      },
+      "expect": "ok"
+    },
+    {
+      "command": "support reconcile",
+      "payload": {
+        "request": "e7",
+        "minute": 0,
+        "seq": 7,
+        "stage": "S1",
+        "anomaly": "e4",
+        "reactions": {
+          "A": 20,
+          "B": 20,
+          "C": 20
+        }
+      },
+      "expect": "ok"
+    }
+  ]
+}

@@ -1,0 +1,233 @@
+{
+  "seed": "grout-seed.json",
+  "actions": [
+    {
+      "command": "grout mix",
+      "payload": {
+        "request": "e1",
+        "minute": 0,
+        "seq": 1,
+        "batch": "B1",
+        "rule": "recipe",
+        "water": 2,
+        "powder": 4,
+        "receipt": "r1"
+      },
+      "expect": "ok"
+    },
+    {
+      "command": "grout specimen",
+      "payload": {
+        "request": "e2",
+        "minute": 0,
+        "seq": 2,
+        "batch": "B1",
+        "specimen": "B1-flow",
+        "kind": "flow",
+        "value": 4
+      },
+      "expect": "ok"
+    },
+    {
+      "command": "grout specimen",
+      "payload": {
+        "request": "e3",
+        "minute": 0,
+        "seq": 3,
+        "batch": "B1",
+        "specimen": "B1-expansion",
+        "kind": "expansion",
+        "value": 1
+      },
+      "expect": "ok"
+    },
+    {
+      "command": "grout inject",
+      "payload": {
+        "request": "e4",
+        "minute": 2,
+        "seq": 4,
+        "duct": "D1",
+        "work": "w1",
+        "batch": "B1",
+        "interval": [
+          1,
+          2
+        ],
+        "input": 8,
+        "pressure": 2,
+        "outlets": {
+          "front": {
+            "volume": 1,
+            "flow": 4
+          },
+          "last": {
+            "volume": 0,
+            "flow": 4
+          }
+        },
+        "receipt": "r4"
+      },
+      "expect": "ok"
+    },
+    {
+      "command": "grout inject",
+      "payload": {
+        "request": "e5",
+        "minute": 3,
+        "seq": 5,
+        "duct": "D1",
+        "work": "w1",
+        "batch": "B1",
+        "interval": [
+          2,
+          3
+        ],
+        "input": 4,
+        "pressure": 2,
+        "outlets": {
+          "front": {
+            "volume": 3,
+            "flow": 4
+          },
+          "last": {
+            "volume": 0,
+            "flow": 4
+          }
+        },
+        "receipt": "r5"
+      },
+      "expect": "ok"
+    },
+    {
+      "command": "grout finish",
+      "payload": {
+        "request": "e6",
+        "minute": 3,
+        "seq": 6,
+        "duct": "D1"
+      },
+      "expect": "refused",
+      "reason": "filling_incomplete"
+    },
+    {
+      "command": "grout interrupt",
+      "payload": {
+        "request": "e7",
+        "minute": 4,
+        "seq": 7,
+        "duct": "D1"
+      },
+      "expect": "ok"
+    },
+    {
+      "command": "grout mix",
+      "payload": {
+        "request": "e8",
+        "minute": 5,
+        "seq": 8,
+        "batch": "B2",
+        "rule": "recipe",
+        "water": 2,
+        "powder": 4,
+        "receipt": "r8"
+      },
+      "expect": "ok"
+    },
+    {
+      "command": "grout specimen",
+      "payload": {
+        "request": "e9",
+        "minute": 5,
+        "seq": 9,
+        "batch": "B2",
+        "specimen": "B2-flow",
+        "kind": "flow",
+        "value": 4
+      },
+      "expect": "ok"
+    },
+    {
+      "command": "grout specimen",
+      "payload": {
+        "request": "e10",
+        "minute": 5,
+        "seq": 10,
+        "batch": "B2",
+        "specimen": "B2-expansion",
+        "kind": "expansion",
+        "value": 1
+      },
+      "expect": "ok"
+    },
+    {
+      "command": "grout inject",
+      "payload": {
+        "request": "expired",
+        "minute": 6,
+        "seq": 11,
+        "duct": "D1",
+        "work": "w1",
+        "batch": "B1",
+        "interval": [
+          5,
+          6
+        ],
+        "input": 5,
+        "pressure": 2,
+        "outlets": {
+          "front": {
+            "volume": 2,
+            "flow": 4
+          },
+          "last": {
+            "volume": 2,
+            "flow": 4
+          }
+        },
+        "receipt": "expired-receipt"
+      },
+      "expect": "refused",
+      "reason": "batch_outside_life"
+    },
+    {
+      "command": "grout inject",
+      "payload": {
+        "request": "e12",
+        "minute": 6,
+        "seq": 12,
+        "duct": "D1",
+        "work": "w1",
+        "batch": "B2",
+        "interval": [
+          5,
+          6
+        ],
+        "input": 5,
+        "pressure": 2,
+        "outlets": {
+          "front": {
+            "volume": 2,
+            "flow": 4
+          },
+          "last": {
+            "volume": 2,
+            "flow": 4
+          }
+        },
+        "receipt": "r12"
+      },
+      "expect": "ok"
+    },
+    {
+      "command": "grout finish",
+      "payload": {
+        "request": "e13",
+        "minute": 6,
+        "seq": 13,
+        "duct": "D1"
+      },
+      "expect": "ok"
+    }
+  ]
+}

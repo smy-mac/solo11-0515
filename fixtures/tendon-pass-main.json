@@ -1,0 +1,107 @@
+{
+  "seed": "tendon-seed.json",
+  "actions": [
+    {
+      "command": "tendon step",
+      "payload": {
+        "request": "e1",
+        "minute": 0,
+        "seq": 1,
+        "tendon": "T1",
+        "level": 1,
+        "side": "L",
+        "pressure": 4,
+        "jack": "jack-L"
+      },
+      "expect": "ok"
+    },
+    {
+      "command": "tendon step",
+      "payload": {
+        "request": "e2",
+        "minute": 0,
+        "seq": 2,
+        "tendon": "T1",
+        "level": 1,
+        "side": "R",
+        "pressure": 4,
+        "jack": "jack-R"
+      },
+      "expect": "ok"
+    },
+    {
+      "command": "tendon step",
+      "payload": {
+        "request": "e3",
+        "minute": 0,
+        "seq": 3,
+        "tendon": "T1",
+        "level": 2,
+        "side": "L",
+        "pressure": 10,
+        "jack": "jack-L"
+      },
+      "expect": "ok"
+    },
+    {
+      "command": "tendon step",
+      "payload": {
+        "request": "e4",
+        "minute": 0,
+        "seq": 4,
+        "tendon": "T1",
+        "level": 2,
+        "side": "R",
+        "pressure": 10,
+        "jack": "jack-R"
+      },
+      "expect": "ok"
+    },
+    {
+      "command": "tendon assess",
+      "payload": {
+        "request": "e5",
+        "minute": 2,
+        "seq": 5,
+        "tendon": "T1",
+        "elongation": {
+          "L": 20,
+          "R": 16
+        }
+      },
+      "expect": "ok"
+    },
+    {
+      "command": "tendon lock",
+      "payload": {
+        "request": "e6",
+        "minute": 2,
+        "seq": 6,
+        "tendon": "T1",
+        "slip": {
+          "L": 2,
+          "R": 1
+        },
+        "witness": "lock witness",
+        "receipt": "r6"
+      },
+      "expect": "ok"
+    },
+    {
+      "command": "tendon lock",
+      "expect": "ok",
+      "payload": {
+        "request": "e6-duplicate",
+        "minute": 2,
+        "seq": 7,
+        "tendon": "T1",
+        "slip": {
+          "L": 2,
+          "R": 1
+        },
+        "witness": "lock witness",
+        "receipt": "r6"
+      }
+    }
+  ]
+}

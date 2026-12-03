@@ -1,0 +1,372 @@
+{
+  "seed": "linked-seed.json",
+  "actions": [
+    {
+      "command": "support load",
+      "payload": {
+        "request": "e1",
+        "minute": 0,
+        "seq": 1,
+        "stage": "S1",
+        "column": "beam",
+        "action": "add",
+        "value": 60,
+        "receipt": "r1"
+      },
+      "expect": "ok"
+    },
+    {
+      "command": "tendon step",
+      "payload": {
+        "request": "e2",
+        "minute": 0,
+        "seq": 2,
+        "tendon": "T1",
+        "level": 1,
+        "side": "L",
+        "pressure": 4,
+        "jack": "jack-L"
+      },
+      "expect": "ok"
+    },
+    {
+      "command": "tendon step",
+      "payload": {
+        "request": "e3",
+        "minute": 0,
+        "seq": 3,
+        "tendon": "T1",
+        "level": 1,
+        "side": "R",
+        "pressure": 4,
+        "jack": "jack-R"
+      },
+      "expect": "ok"
+    },
+    {
+      "command": "tendon step",
+      "payload": {
+        "request": "e4",
+        "minute": 0,
+        "seq": 4,
+        "tendon": "T1",
+        "level": 2,
+        "side": "L",
+        "pressure": 10,
+        "jack": "jack-L"
+      },
+      "expect": "ok"
+    },
+    {
+      "command": "tendon step",
+      "payload": {
+        "request": "e5",
+        "minute": 0,
+        "seq": 5,
+        "tendon": "T1",
+        "level": 2,
+        "side": "R",
+        "pressure": 10,
+        "jack": "jack-R"
+      },
+      "expect": "ok"
+    },
+    {
+      "command": "tendon assess",
+      "payload": {
+        "request": "e6",
+        "minute": 2,
+        "seq": 6,
+        "tendon": "T1",
+        "elongation": {
+          "L": 20,
+          "R": 16
+        }
+      },
+      "expect": "ok"
+    },
+    {
+      "command": "tendon lock",
+      "payload": {
+        "request": "e7",
+        "minute": 2,
+        "seq": 7,
+        "tendon": "T1",
+        "slip": {
+          "L": 2,
+          "R": 1
+        },
+        "witness": "lock witness",
+        "receipt": "r7"
+      },
+      "expect": "ok"
+    },
+    {
+      "command": "tendon lock",
+      "expect": "ok",
+      "payload": {
+        "request": "e7-duplicate",
+        "minute": 2,
+        "seq": 8,
+        "tendon": "T1",
+        "slip": {
+          "L": 2,
+          "R": 1
+        },
+        "witness": "lock witness",
+        "receipt": "r7"
+      }
+    },
+    {
+      "command": "support observe",
+      "payload": {
+        "request": "e9",
+        "minute": 2,
+        "seq": 9,
+        "stage": "S1",
+        "reactions": {
+          "A": 24,
+          "B": 16,
+          "C": 20
+        }
+      },
+      "expect": "ok"
+    },
+    {
+      "command": "grout mix",
+      "payload": {
+        "request": "e10",
+        "minute": 2,
+        "seq": 10,
+        "batch": "B1",
+        "rule": "recipe",
+        "water": 2,
+        "powder": 4,
+        "receipt": "r10"
+      },
+      "expect": "ok"
+    },
+    {
+      "command": "grout specimen",
+      "payload": {
+        "request": "e11",
+        "minute": 2,
+        "seq": 11,
+        "batch": "B1",
+        "specimen": "B1-flow",
+        "kind": "flow",
+        "value": 4
+      },
+      "expect": "ok"
+    },
+    {
+      "command": "grout specimen",
+      "payload": {
+        "request": "e12",
+        "minute": 2,
+        "seq": 12,
+        "batch": "B1",
+        "specimen": "B1-expansion",
+        "kind": "expansion",
+        "value": 1
+      },
+      "expect": "ok"
+    },
+    {
+      "command": "grout inject",
+      "payload": {
+        "request": "e13",
+        "minute": 4,
+        "seq": 13,
+        "duct": "D1",
+        "work": "w1",
+        "batch": "B1",
+        "interval": [
+          3,
+          4
+        ],
+        "input": 8,
+        "pressure": 2,
+        "outlets": {
+          "front": {
+            "volume": 1,
+            "flow": 4
+          },
+          "last": {
+            "volume": 0,
+            "flow": 4
+          }
+        },
+        "receipt": "r13"
+      },
+      "expect": "ok"
+    },
+    {
+      "command": "grout inject",
+      "payload": {
+        "request": "e14",
+        "minute": 5,
+        "seq": 14,
+        "duct": "D1",
+        "work": "w1",
+        "batch": "B1",
+        "interval": [
+          4,
+          5
+        ],
+        "input": 4,
+        "pressure": 2,
+        "outlets": {
+          "front": {
+            "volume": 1,
+            "flow": 4
+          },
+          "last": {
+            "volume": 2,
+            "flow": 4
+          }
+        },
+        "receipt": "r14"
+      },
+      "expect": "ok"
+    },
+    {
+      "command": "grout finish",
+      "payload": {
+        "request": "e15",
+        "minute": 5,
+        "seq": 15,
+        "duct": "D1"
+      },
+      "expect": "refused",
+      "reason": "filling_incomplete"
+    },
+    {
+      "command": "grout inject",
+      "payload": {
+        "request": "e16",
+        "minute": 6,
+        "seq": 16,
+        "duct": "D1",
+        "work": "w1",
+        "batch": "B1",
+        "interval": [
+          5,
+          6
+        ],
+        "input": 3,
+        "pressure": 2,
+        "outlets": {
+          "front": {
+            "volume": 1,
+            "flow": 4
+          },
+          "last": {
+            "volume": 1,
+            "flow": 4
+          }
+        },
+        "receipt": "r16"
+      },
+      "expect": "ok"
+    },
+    {
+      "command": "grout finish",
+      "payload": {
+        "request": "e17",
+        "minute": 6,
+        "seq": 17,
+        "duct": "D1"
+      },
+      "expect": "ok"
+    },
+    {
+      "command": "support transfer plan",
+      "payload": {
+        "request": "e18",
+        "minute": 10,
+        "seq": 18,
+        "stage": "S1",
+        "support": "C"
+      },
+      "expect": "ok"
+    },
+    {
+      "command": "support transfer confirm",
+      "payload": {
+        "request": "e19",
+        "minute": 10,
+        "seq": 19,
+        "stage": "S1",
+        "support": "C",
+        "plan": "e18",
+        "generation": 1,
+        "reactions": {
+          "A": 34,
+          "B": 26
+        },
+        "witness": "release witness",
+        "receipt": "r19"
+      },
+      "expect": "ok"
+    },
+    {
+      "command": "support transfer confirm",
+      "expect": "ok",
+      "payload": {
+        "request": "e19-duplicate",
+        "minute": 10,
+        "seq": 20,
+        "stage": "S1",
+        "support": "C",
+        "plan": "e18",
+        "generation": 1,
+        "reactions": {
+          "A": 34,
+          "B": 26
+        },
+        "witness": "release witness",
+        "receipt": "r19"
+      }
+    },
+    {
+      "command": "support transfer plan",
+      "payload": {
+        "request": "e21",
+        "minute": 10,
+        "seq": 21,
+        "stage": "S1",
+        "support": "B"
+      },
+      "expect": "ok"
+    },
+    {
+      "command": "support transfer confirm",
+      "payload": {
+        "request": "e22",
+        "minute": 10,
+        "seq": 22,
+        "stage": "S1",
+        "support": "B",
+        "plan": "e21",
+        "generation": 1,
+        "reactions": {
+          "A": 60
+        },
+        "witness": "release witness",
+        "receipt": "r22"
+      },
+      "expect": "ok"
+    },
+    {
+      "command": "support close",
+      "payload": {
+        "request": "e23",
+        "minute": 10,
+        "seq": 23,
+        "stage": "S1"
+      },
+      "expect": "ok"
+    }
+  ]
+}

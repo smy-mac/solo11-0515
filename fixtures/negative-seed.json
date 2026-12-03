@@ -1,0 +1,252 @@
+{
+  "scenario": "training",
+  "calibrations": [
+    {
+      "id": "cal-L",
+      "jack": "jack-L",
+      "version": "v1",
+      "interval": [
+        0,
+        10
+      ],
+      "k": 2,
+      "b": 0
+    },
+    {
+      "id": "cal-R",
+      "jack": "jack-R",
+      "version": "v1",
+      "interval": [
+        0,
+        10
+      ],
+      "k": 2,
+      "b": 0
+    }
+  ],
+  "tendons": [
+    {
+      "id": "T1",
+      "version": "v1",
+      "ends": {
+        "L": {
+          "anchor": "anchor-L",
+          "jack": "jack-L",
+          "slip": [
+            0,
+            2
+          ],
+          "stiffness": 2,
+          "tolerance": 1
+        },
+        "R": {
+          "anchor": "anchor-R",
+          "jack": "jack-R",
+          "slip": [
+            0,
+            2
+          ],
+          "stiffness": 2,
+          "tolerance": 1
+        }
+      },
+      "cut": 20,
+      "length": 40,
+      "segments": [
+        {
+          "interval": [
+            0,
+            20
+          ],
+          "area": 2,
+          "modulus": 10,
+          "r": 1
+        },
+        {
+          "interval": [
+            20,
+            40
+          ],
+          "area": 2,
+          "modulus": 10,
+          "r": "4/5"
+        }
+      ],
+      "levels": [
+        {
+          "L": [
+            8,
+            8
+          ],
+          "R": [
+            8,
+            8
+          ],
+          "difference": 1
+        },
+        {
+          "L": [
+            20,
+            20
+          ],
+          "R": [
+            20,
+            20
+          ],
+          "difference": 1
+        }
+      ]
+    }
+  ],
+  "batch_rules": [
+    {
+      "id": "recipe",
+      "version": "v1",
+      "ratio": [
+        "1/2",
+        "1/2"
+      ],
+      "flow": [
+        3,
+        5
+      ],
+      "expansion": [
+        0,
+        1
+      ],
+      "life": 5,
+      "maturity": 4
+    }
+  ],
+  "ducts": [
+    {
+      "id": "D1",
+      "version": "v1",
+      "tendon": "T1",
+      "segments": [
+        {
+          "id": "d1",
+          "length": 10,
+          "area": 1000
+        }
+      ],
+      "work": [
+        "w1"
+      ],
+      "pressure": [
+        1,
+        3
+      ],
+      "void_limit": 1,
+      "vents": [
+        {
+          "id": "front",
+          "minimum": 2,
+          "flow": [
+            3,
+            5
+          ],
+          "gap": 1
+        },
+        {
+          "id": "last",
+          "minimum": 2,
+          "flow": [
+            3,
+            5
+          ],
+          "gap": 1
+        }
+      ]
+    }
+  ],
+  "stages": [
+    {
+      "id": "S1",
+      "version": "v1",
+      "initial": [
+        "A",
+        "B",
+        "C"
+      ],
+      "target": [
+        "A"
+      ],
+      "order": [
+        "C",
+        "B"
+      ],
+      "capacities": {
+        "A": 65,
+        "B": 65,
+        "C": 65
+      },
+      "tolerance": 1,
+      "weights": {
+        "beam": 60
+      },
+      "temporary": [
+        "temporary"
+      ],
+      "tendons": {
+        "T1": [
+          16,
+          16
+        ]
+      },
+      "ducts": [
+        "D1"
+      ],
+      "matrices": [
+        {
+          "id": "M-ABC",
+          "version": "v1",
+          "rows": {
+            "A": {
+              "beam": "1/3",
+              "temporary": 0,
+              "T1": "1/4"
+            },
+            "B": {
+              "beam": "1/3",
+              "temporary": 1,
+              "T1": "-1/4"
+            },
+            "C": {
+              "beam": "1/3",
+              "temporary": 0,
+              "T1": 0
+            }
+          }
+        },
+        {
+          "id": "M-AB",
+          "version": "v1",
+          "rows": {
+            "A": {
+              "beam": "1/2",
+              "temporary": 0,
+              "T1": "-3"
+            },
+            "B": {
+              "beam": "1/2",
+              "temporary": 1,
+              "T1": "3"
+            }
+          }
+        },
+        {
+          "id": "M-A",
+          "version": "v1",
+          "rows": {
+            "A": {
+              "beam": 1,
+              "temporary": 1,
+              "T1": 0
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

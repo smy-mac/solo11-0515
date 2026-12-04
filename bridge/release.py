@@ -1,5 +1,5 @@
 """Release permissions and irreversible witnessed changes in presence."""
-from . import filling, reactions
+from . import filling, grouping, reactions
 from .storage import linked, minute, name, q, receipt, require, window
 
 
@@ -49,8 +49,12 @@ def plan(l, p):
     require(target['status'] == 'ok', 'target_reactions_unacceptable', target=target)
     checks = gates(l, stage, p['minute'])
     require(all(v['ok'] for v in checks.values()), 'stage_gates_unsatisfied', gates=checks)
+    handover = grouping.stage_handover(l, stage, target)
+    if any(item.get('reason') == 'handover_supports_not_in_matrix' for item in handover):
+        handover = grouping.stage_handover(l, stage, calc)
+    require(all(item['ok'] for item in handover), 'group_handover_unbalanced', handover=handover)
     row = dict(id=l.request, stage=stage['id'], support=s, generation=present[s], stamp=stamp(l, stage, calc),
-               target=target, current=current, gates=checks, version=stage['version'])
+               target=target, current=current, gates=checks, handover=handover, version=stage['version'])
     l.put('transfer_plan', l.request, row, new=True)
     return {**row, 'state': 'valid'}
 
@@ -141,6 +145,9 @@ def close(l, p):
     require(set(supports) == set(stage['target']), 'stage_target_not_present', present=supports)
     current = reactions.compare(l, stage, reactions.calculate(l, stage, supports), stage['observation'])
     require(current['status'] == 'ok', 'current_reactions_unverified', current=current)
-    stage.update(state='closed', close=dict(id=l.request, current=current, gates=checks))
+    handover = grouping.stage_handover(l, stage, current)
+    require(all(item['ok'] for item in handover), 'group_handover_unbalanced', handover=handover)
+    stage.update(state='closed', close=dict(id=l.request, current=current, gates=checks, handover=handover))
     reactions.save(l, stage)
-    return {'state': 'closed', 'version': stage['version'], 'current': current, 'gates': checks}
+    return {'state': 'closed', 'version': stage['version'], 'current': current, 'gates': checks,
+            'handover': handover}

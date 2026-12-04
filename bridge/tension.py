@@ -1,4 +1,5 @@
 """Dual-end loading and witnessed unloading."""
+from . import grouping
 from .storage import linked, minute, name, q, receipt, require, sample_order, window
 
 
@@ -53,11 +54,28 @@ def step(l, p):
     row = dict(id=l.request, tendon=t['id'], round=t['round'], level=level, side=side, jack=jack,
                anchor=end['anchor'], sample=stamp, sample_seq=sample_seq, pressure=pressure, force=force,
                calibration=cal['id'] if cal else None, version=t['version'], accepted=reason is None, reason=reason)
+    permit = None
+    permit_method = None
+    if t['state'] != 'loading_failed' and reason is None:
+        rule = t['levels'][level-1]
+        if window(force, rule[side]) and not (other and abs(force-q(other[0]['force'])) > q(rule['difference'])):
+            permit, permit_method, permit_reason = grouping.step_check(l, p, t, level, side, force)
+            if permit_reason:
+                reason = permit_reason
+                row['accepted'] = False
+                row['reason'] = reason
+    if grouping.group_for_tendon(l, t['id']) is not None:
+        row['group_permit_requested'] = p.get('permit')
+        if permit is not None:
+            row['permit'] = permit['id']
+            if permit_method is not None:
+                row['method'] = permit_method['id']
     l.put('tension_step', l.request, row, new=True)
     if failed_level:
         save(l, t, 'loading_failed')
     if reason:
         return {**row, 'category': 'refused', 'state': t['state']}
+    grouping.mark_started(l, permit, row)
     complete = len(previous)+1 == 2*len(t['levels'])
     save(l, t, 'pending_measurement' if complete else 'loading')
     return {**row, 'state': t['state']}

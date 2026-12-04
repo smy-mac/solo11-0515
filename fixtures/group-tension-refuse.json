@@ -1,0 +1,31 @@
+{
+  "seed": "group-refuse-seed.json",
+  "actions": [
+    {
+      "command": "support load",
+      "payload": {"request": "gr-load", "minute": 0, "seq": 1, "stage": "S1",
+                  "column": "beam", "action": "add", "value": 60, "receipt": "gr-w-beam"},
+      "expect": "ok"
+    },
+    {
+      "command": "tendon permit",
+      "payload": {"request": "gr-perm", "minute": 0, "seq": 2, "group": "G2"},
+      "expect": "refused",
+      "reason": "no_executable_permit"
+    },
+    {
+      "command": "tendon permit",
+      "payload": {"request": "gr-perm-x", "minute": 0, "seq": 3, "group": "G2",
+                  "tendon": "X", "method": "m-X-fine16"},
+      "expect": "refused",
+      "reason": "method_prerequisites_unmet"
+    },
+    {
+      "command": "tendon step",
+      "payload": {"request": "gr-bypass", "minute": 0, "seq": 4, "tendon": "X",
+                  "level": 1, "side": "L", "jack": "jack-XL", "pressure": 16},
+      "expect": "refused",
+      "reason": "tension_group_permit_required"
+    }
+  ]
+}

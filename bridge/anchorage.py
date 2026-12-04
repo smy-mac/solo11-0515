@@ -1,5 +1,5 @@
 """Independent elongation decisions and once-only anchorage."""
-from . import tension
+from . import grouping, tension
 from .storage import linked, q, receipt, require, sample_order, window, name
 
 
@@ -71,6 +71,7 @@ def lock(l, p):
         forces = {s: max(q(0), q(assessment['ends'][s]['force'])-slip[s]*q(t['ends'][s]['stiffness'])) for s in slip}
         row.update(forces=forces, T=min(forces.values()), assessment=assessment)
         tension.save(l, t, 'locked', lock=row, slip_hold=None)
+        grouping.note_lock(l, t, row)
     elif eligible:
         tension.save(l, t, 'pending_measurement', slip_hold=l.request)
     l.put('anchor_slip', l.request, row, new=True)

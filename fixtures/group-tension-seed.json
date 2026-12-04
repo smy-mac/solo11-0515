@@ -1,0 +1,112 @@
+{
+  "scenario": "training",
+  "calibrations": [
+    {"id": "cal-XL", "jack": "jack-XL", "version": "v1", "interval": [0, 100], "k": 1, "b": 0},
+    {"id": "cal-XR", "jack": "jack-XR", "version": "v1", "interval": [0, 100], "k": 1, "b": 0},
+    {"id": "cal-YL", "jack": "jack-YL", "version": "v1", "interval": [0, 100], "k": 1, "b": 0},
+    {"id": "cal-YR", "jack": "jack-YR", "version": "v1", "interval": [0, 100], "k": 1, "b": 0}
+  ],
+  "tendons": [
+    {
+      "id": "X",
+      "version": "v1",
+      "ends": {
+        "L": {"anchor": "anchor-XL", "jack": "jack-XL", "slip": [0, 2], "stiffness": 2, "tolerance": 1},
+        "R": {"anchor": "anchor-XR", "jack": "jack-XR", "slip": [0, 2], "stiffness": 2, "tolerance": 1}
+      },
+      "cut": 10,
+      "length": 20,
+      "segments": [
+        {"interval": [0, 10], "area": 1, "modulus": 10, "r": 1},
+        {"interval": [10, 20], "area": 1, "modulus": 10, "r": 1}
+      ],
+      "levels": [
+        {"L": [16, 20], "R": [16, 20], "difference": 2}
+      ]
+    },
+    {
+      "id": "Y",
+      "version": "v1",
+      "ends": {
+        "L": {"anchor": "anchor-YL", "jack": "jack-YL", "slip": [0, 2], "stiffness": 2, "tolerance": 1},
+        "R": {"anchor": "anchor-YR", "jack": "jack-YR", "slip": [0, 2], "stiffness": 2, "tolerance": 1}
+      },
+      "cut": 10,
+      "length": 20,
+      "segments": [
+        {"interval": [0, 10], "area": 1, "modulus": 10, "r": 1},
+        {"interval": [10, 20], "area": 1, "modulus": 10, "r": 1}
+      ],
+      "levels": [
+        {"L": [16, 20], "R": [16, 20], "difference": 2}
+      ]
+    }
+  ],
+  "stages": [
+    {
+      "id": "S1",
+      "version": "v1",
+      "initial": ["A", "B", "C"],
+      "target": ["A", "B"],
+      "order": ["C"],
+      "capacities": {"A": 50, "B": 50, "C": 50},
+      "tolerance": 1,
+      "weights": {"beam": 60},
+      "temporary": ["temp"],
+      "tendons": {"X": [15, 20], "Y": [15, 20]},
+      "ducts": [],
+      "matrices": [
+        {
+          "id": "M-ABC",
+          "version": "v1",
+          "rows": {
+            "A": {"beam": "1/2", "temp": 0, "X": 1, "Y": -1},
+            "B": {"beam": "1/2", "temp": 0, "X": -1, "Y": 1},
+            "C": {"beam": 0, "temp": 1, "X": 0, "Y": 0}
+          }
+        },
+        {
+          "id": "M-AB",
+          "version": "v1",
+          "rows": {
+            "A": {"beam": "1/2", "temp": 0, "X": 1, "Y": -1},
+            "B": {"beam": "1/2", "temp": 1, "X": -1, "Y": 1}
+          }
+        }
+      ]
+    }
+  ],
+  "tension_groups": [
+    {
+      "id": "G1",
+      "version": "v1",
+      "stage": "S1",
+      "tendons": ["X", "Y"],
+      "order": ["X", "Y"],
+      "handover": {"supports": ["A", "B"], "max_difference": 0},
+      "methods": [
+        {
+          "id": "m-X-20",
+          "tendon": "X",
+          "levels": [{"L": 20, "R": 20}],
+          "slips": [{"L": 0, "R": 0}, {"L": 2, "R": 0}],
+          "requires_locked": []
+        },
+        {
+          "id": "m-Y-16",
+          "tendon": "Y",
+          "levels": [{"L": 16, "R": 16}],
+          "slips": [{"L": 0, "R": 0}],
+          "requires_locked": ["X"]
+        },
+        {
+          "id": "m-Y-20",
+          "tendon": "Y",
+          "levels": [{"L": 20, "R": 20}],
+          "slips": [{"L": 0, "R": 0}],
+          "requires_locked": ["X"]
+        }
+      ]
+    }
+  ]
+}

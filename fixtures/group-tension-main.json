@@ -1,0 +1,117 @@
+{
+  "seed": "group-tension-seed.json",
+  "actions": [
+    {
+      "command": "support load",
+      "payload": {"request": "g1-load", "minute": 0, "seq": 1, "stage": "S1",
+                  "column": "beam", "action": "add", "value": 60, "receipt": "g1-w-beam"},
+      "expect": "ok"
+    },
+    {
+      "command": "tendon step",
+      "payload": {"request": "g1-bypass", "minute": 0, "seq": 2, "tendon": "X",
+                  "level": 1, "side": "L", "jack": "jack-XL", "pressure": 20},
+      "expect": "refused",
+      "reason": "tension_group_permit_required"
+    },
+    {
+      "command": "tendon permit",
+      "payload": {"request": "g1-perm-X", "minute": 0, "seq": 3, "group": "G1"},
+      "expect": "ok"
+    },
+    {
+      "command": "tendon step",
+      "payload": {"request": "g1-x-mismatch", "minute": 0, "seq": 4, "tendon": "X",
+                  "level": 1, "side": "L", "jack": "jack-XL", "pressure": 16,
+                  "permit": "g1-perm-X"},
+      "expect": "refused",
+      "reason": "method_target_mismatch"
+    },
+    {
+      "command": "tendon step",
+      "payload": {"request": "g1-x-l", "minute": 0, "seq": 5, "tendon": "X",
+                  "level": 1, "side": "L", "jack": "jack-XL", "pressure": 20,
+                  "permit": "g1-perm-X"},
+      "expect": "ok"
+    },
+    {
+      "command": "tendon permit",
+      "payload": {"request": "g1-perm-X-resign", "minute": 0, "seq": 6, "group": "G1",
+                  "tendon": "X", "method": "m-X-20"},
+      "expect": "refused",
+      "reason": "round_in_flight_permit_exists"
+    },
+    {
+      "command": "tendon step",
+      "payload": {"request": "g1-x-r", "minute": 0, "seq": 7, "tendon": "X",
+                  "level": 1, "side": "R", "jack": "jack-XR", "pressure": 20,
+                  "permit": "g1-perm-X"},
+      "expect": "ok"
+    },
+    {
+      "command": "tendon assess",
+      "payload": {"request": "g1-ax", "minute": 0, "seq": 8, "tendon": "X",
+                  "elongation": {"L": 20, "R": 20}},
+      "expect": "ok"
+    },
+    {
+      "command": "tendon lock",
+      "payload": {"request": "g1-lockx", "minute": 0, "seq": 9, "tendon": "X",
+                  "receipt": "g1-rx", "witness": "X lock witness",
+                  "slip": {"L": 2, "R": 0}},
+      "expect": "ok"
+    },
+    {
+      "command": "tendon permit",
+      "payload": {"request": "g1-perm-y20", "minute": 0, "seq": 10, "group": "G1",
+                  "tendon": "Y", "method": "m-Y-20"},
+      "expect": "refused",
+      "reason": "permit_continuation_unavailable"
+    },
+    {
+      "command": "tendon permit",
+      "payload": {"request": "g1-perm-y16", "minute": 0, "seq": 11, "group": "G1",
+                  "tendon": "Y", "method": "m-Y-16"},
+      "expect": "ok"
+    },
+    {
+      "command": "tendon step",
+      "payload": {"request": "g1-y-l", "minute": 0, "seq": 12, "tendon": "Y",
+                  "level": 1, "side": "L", "jack": "jack-YL", "pressure": 16,
+                  "permit": "g1-perm-y16"},
+      "expect": "ok"
+    },
+    {
+      "command": "tendon step",
+      "payload": {"request": "g1-y-r", "minute": 0, "seq": 13, "tendon": "Y",
+                  "level": 1, "side": "R", "jack": "jack-YR", "pressure": 16,
+                  "permit": "g1-perm-y16"},
+      "expect": "ok"
+    },
+    {
+      "command": "tendon assess",
+      "payload": {"request": "g1-ay", "minute": 0, "seq": 14, "tendon": "Y",
+                  "elongation": {"L": 16, "R": 16}},
+      "expect": "ok"
+    },
+    {
+      "command": "tendon lock",
+      "payload": {"request": "g1-lockey", "minute": 0, "seq": 15, "tendon": "Y",
+                  "receipt": "g1-ry", "witness": "Y lock witness",
+                  "slip": {"L": 0, "R": 0}},
+      "expect": "ok"
+    },
+    {
+      "command": "support observe",
+      "payload": {"request": "g1-obs", "minute": 0, "seq": 16, "stage": "S1",
+                  "reactions": {"A": 30, "B": 30, "C": 0}},
+      "expect": "ok"
+    },
+    {
+      "command": "support transfer plan",
+      "payload": {"request": "g1-planc", "minute": 0, "seq": 17, "stage": "S1",
+                  "support": "C"},
+      "expect": "ok"
+    }
+  ]
+}

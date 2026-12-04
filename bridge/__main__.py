@@ -37,6 +37,12 @@ def parser():
             transfer = actions.add_parser('transfer').add_subparsers(dest='transfer',required=True)
             for verb in ('plan','confirm'):
                 transfer.add_parser(verb).add_argument('--file',required=True)
+    group_cli = groups.add_parser('group')
+    group_actions = group_cli.add_subparsers(dest='action', required=True)
+    group_status = group_actions.add_parser('status')
+    group_status.add_argument('--id', required=True)
+    group_status.add_argument('--at', type=int)
+    group_status.add_argument('--scenario', default='training')
     return main
 
 

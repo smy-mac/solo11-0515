@@ -1,6 +1,6 @@
 """Validation and enrollment of immutable training definitions."""
 from contextlib import closing
-from .storage import Ledger, canonical, connect, minute, name, q
+from .storage import Ledger, canonical, connect, minute, name, q, window
 
 
 def positive(value):
@@ -99,6 +99,9 @@ def seed(path, data):
                       flow=bounds(v['flow']), gap=minute(v['gap']), chain='0', chain_evidence=[]), new=True)
         for item in d.get('stages', []):
             stage(l, item)
+        owned_group_tendons = {}
+        for item in d.get('tension_groups', []):
+            enroll_group(l, item, owned_group_tendons)
         db.commit()
     return {'category': 'ok', 'scenario': scenario}
 
@@ -147,3 +150,82 @@ def stage(l, item):
         l.put('matrix_version', f'{key}/{matrix["id"]}', matrix, new=True)
     if len(sets) < 2:
         raise ValueError('two_support_matrices_required')
+
+
+def enroll_group(l, item, owned):
+    """Validate and enroll a grouped tensioning definition with its methods."""
+    key, version = name(item['id']), name(item['version'])
+    stage_id = name(item['stage'])
+    stage = l.need('construction_stage', stage_id)
+    tendon_ids = unique(item['tendons'])
+    if len(tendon_ids) < 2:
+        raise ValueError('tension_group_requires_at_least_two_tendons')
+    for tendon_id in tendon_ids:
+        l.need('tendon', tendon_id)
+        if tendon_id not in stage['tendons']:
+            raise ValueError('group_tendon_must_be_stage_gate')
+        if tendon_id in owned:
+            raise ValueError('tendon_registered_in_multiple_groups')
+        owned[tendon_id] = key
+    order = unique(item.get('order', tendon_ids))
+    if set(order) != set(tendon_ids):
+        raise ValueError('group_order_must_permute_tendons')
+    handover_raw = item['handover']
+    supports = unique(handover_raw['supports'])
+    if len(supports) != 2:
+        raise ValueError('handover_requires_two_designated_supports')
+    for support in supports:
+        l.need('support', f'{stage_id}/{support}')
+    max_difference = q(handover_raw['max_difference'], 0)
+    methods_raw = item.get('methods')
+    if not isinstance(methods_raw, list) or not methods_raw:
+        raise ValueError('group_requires_methods')
+    methods, method_ids = [], set()
+    for raw in methods_raw:
+        method_id = name(raw['id'])
+        if method_id in method_ids:
+            raise ValueError('duplicate_group_method')
+        method_ids.add(method_id)
+        tendon_id = name(raw['tendon'])
+        if tendon_id not in tendon_ids:
+            raise ValueError('method_tendon_not_in_group')
+        tendon = l.need('tendon', tendon_id)
+        level_targets = raw['levels']
+        if not isinstance(level_targets, list) or len(level_targets) != len(tendon['levels']):
+            raise ValueError('method_levels_mismatch')
+        levels = []
+        for index, target_row in enumerate(level_targets):
+            row = {}
+            for side in ('L', 'R'):
+                target = q(target_row[side], 0)
+                bounds = tendon['levels'][index][side]
+                if not window(target, bounds):
+                    raise ValueError('method_target_outside_tendon_window')
+                row[side] = target
+            levels.append(row)
+        branches = []
+        for branch in raw['slips']:
+            if set(branch) != {'L', 'R'}:
+                raise ValueError('method_slip_requires_two_ends')
+            normalized = {}
+            for side in ('L', 'R'):
+                slip = q(branch[side], 0)
+                if not window(slip, tendon['ends'][side]['slip']):
+                    raise ValueError('method_slip_outside_tendon_window')
+                normalized[side] = slip
+            branches.append(normalized)
+        if not branches:
+            raise ValueError('method_requires_slip_branches')
+        requires = unique(raw.get('requires_locked', []))
+        if any(req not in tendon_ids for req in requires) or tendon_id in requires:
+            raise ValueError('invalid_method_prerequisite')
+        methods.append(dict(id=method_id, tendon=tendon_id, levels=levels,
+                            slips=branches, requires_locked=requires))
+    if not any(m['tendon'] == tendon_id for tendon_id in tendon_ids for m in methods):
+        raise ValueError('each_group_tendon_needs_a_method')
+    covered = {m['tendon'] for m in methods}
+    if covered != set(tendon_ids):
+        raise ValueError('each_group_tendon_needs_a_method')
+    doc = dict(id=key, version=version, stage=stage_id, tendons=tendon_ids, order=order,
+               handover=dict(supports=supports, max_difference=max_difference), methods=methods)
+    l.put('tension_group', key, doc, new=True)

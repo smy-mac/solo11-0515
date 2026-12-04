@@ -1,10 +1,10 @@
 """Public command dispatcher used by CLI, fixtures, and integration tests."""
-from . import anchorage, batches, filling, reactions, release, tension
+from . import anchorage, batches, filling, grouping, reactions, release, tension
 from .storage import conflict, q, transact
 
 HANDLERS = {
     'tendon step': tension.step, 'tendon assess': anchorage.assess, 'tendon unload': tension.unload,
-    'tendon lock': anchorage.lock,
+    'tendon lock': anchorage.lock, 'tendon permit': grouping.issue,
     'grout mix': batches.mix, 'grout specimen': batches.specimen, 'grout inject': filling.inject,
     'grout interrupt': filling.interrupt, 'grout finish': filling.finish,
     'support load': reactions.load, 'support observe': reactions.observe,

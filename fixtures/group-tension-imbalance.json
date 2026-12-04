@@ -1,0 +1,89 @@
+{
+  "seed": "group-tension-seed.json",
+  "actions": [
+    {
+      "command": "support load",
+      "payload": {"request": "gi-load", "minute": 0, "seq": 1, "stage": "S1",
+                  "column": "beam", "action": "add", "value": 60, "receipt": "gi-w-beam"},
+      "expect": "ok"
+    },
+    {
+      "command": "tendon permit",
+      "payload": {"request": "gi-perm-x", "minute": 0, "seq": 2, "group": "G1"},
+      "expect": "ok"
+    },
+    {
+      "command": "tendon step",
+      "payload": {"request": "gi-x-l", "minute": 0, "seq": 3, "tendon": "X",
+                  "level": 1, "side": "L", "jack": "jack-XL", "pressure": 20,
+                  "permit": "gi-perm-x"},
+      "expect": "ok"
+    },
+    {
+      "command": "tendon step",
+      "payload": {"request": "gi-x-r", "minute": 0, "seq": 4, "tendon": "X",
+                  "level": 1, "side": "R", "jack": "jack-XR", "pressure": 20,
+                  "permit": "gi-perm-x"},
+      "expect": "ok"
+    },
+    {
+      "command": "tendon assess",
+      "payload": {"request": "gi-ax", "minute": 0, "seq": 5, "tendon": "X",
+                  "elongation": {"L": 20, "R": 20}},
+      "expect": "ok"
+    },
+    {
+      "command": "tendon lock",
+      "payload": {"request": "gi-lockx", "minute": 0, "seq": 6, "tendon": "X",
+                  "receipt": "gi-rx", "witness": "X lock witness",
+                  "slip": {"L": 2, "R": 0}},
+      "expect": "ok"
+    },
+    {
+      "command": "tendon permit",
+      "payload": {"request": "gi-perm-y", "minute": 0, "seq": 7, "group": "G1",
+                  "tendon": "Y", "method": "m-Y-16"},
+      "expect": "ok"
+    },
+    {
+      "command": "tendon step",
+      "payload": {"request": "gi-y-l", "minute": 0, "seq": 8, "tendon": "Y",
+                  "level": 1, "side": "L", "jack": "jack-YL", "pressure": 16,
+                  "permit": "gi-perm-y"},
+      "expect": "ok"
+    },
+    {
+      "command": "tendon step",
+      "payload": {"request": "gi-y-r", "minute": 0, "seq": 9, "tendon": "Y",
+                  "level": 1, "side": "R", "jack": "jack-YR", "pressure": 16,
+                  "permit": "gi-perm-y"},
+      "expect": "ok"
+    },
+    {
+      "command": "tendon assess",
+      "payload": {"request": "gi-ay", "minute": 0, "seq": 10, "tendon": "Y",
+                  "elongation": {"L": 16, "R": 16}},
+      "expect": "ok"
+    },
+    {
+      "command": "tendon lock",
+      "payload": {"request": "gi-locky", "minute": 0, "seq": 11, "tendon": "Y",
+                  "receipt": "gi-ry", "witness": "Y lock witness",
+                  "slip": {"L": "1/2", "R": 0}},
+      "expect": "ok"
+    },
+    {
+      "command": "support observe",
+      "payload": {"request": "gi-obs", "minute": 0, "seq": 12, "stage": "S1",
+                  "reactions": {"A": 31, "B": 29, "C": 0}},
+      "expect": "ok"
+    },
+    {
+      "command": "support transfer plan",
+      "payload": {"request": "gi-planc", "minute": 0, "seq": 13, "stage": "S1",
+                  "support": "C"},
+      "expect": "refused",
+      "reason": "group_handover_unbalanced"
+    }
+  ]
+}

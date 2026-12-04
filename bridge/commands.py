@@ -8,6 +8,8 @@ HANDLERS = {
     'grout mix': batches.mix, 'grout specimen': batches.specimen, 'grout inject': filling.inject,
     'grout interrupt': filling.interrupt, 'grout finish': filling.finish,
     'support load': reactions.load, 'support observe': reactions.observe,
+    'support check open': reactions.check_open, 'support check weigh': reactions.check_weigh,
+    'support check-open': reactions.check_open, 'support check-weigh': reactions.check_weigh,
     'support transfer plan': release.plan, 'support transfer confirm': release.confirm,
     'support reinstall': release.reinstall, 'support reconcile': release.reconcile, 'support close': release.close,
 }
@@ -18,6 +20,7 @@ QUANTITIES = {
     'grout mix': ('water', 'powder'), 'grout specimen': ('value',),
     'grout inject': ('input', 'pressure', 'outlets.*.volume', 'outlets.*.flow'),
     'support load': ('value',), 'support observe': ('reactions.*', 'displacements.*'),
+    'support check weigh': ('weight',), 'support check-weigh': ('weight',),
     'support reconcile': ('reactions.*', 'displacements.*'),
     'support transfer confirm': ('reactions.*', 'displacements.*'),
 }

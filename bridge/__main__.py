@@ -37,6 +37,16 @@ def parser():
             transfer = actions.add_parser('transfer').add_subparsers(dest='transfer',required=True)
             for verb in ('plan','confirm'):
                 transfer.add_parser(verb).add_argument('--file',required=True)
+            check = actions.add_parser('check')
+            check_actions = check.add_subparsers(dest='check_action', required=True)
+            check_open = check_actions.add_parser('open')
+            check_open.add_argument('--file', required=True)
+            check_weigh = check_actions.add_parser('weigh')
+            check_weigh.add_argument('--file', required=True)
+            check_status = check_actions.add_parser('status')
+            check_status.add_argument('--id', required=True)
+            check_status.add_argument('--at', type=int)
+            check_status.add_argument('--scenario', default='training')
     return main
 
 
@@ -52,6 +62,14 @@ def main():
             result = demo.run(p.case)
         elif p.group == 'history':
             result = query.query(p.db,'history',at=p.at,scenario=p.scenario)
+        elif p.group == 'support' and getattr(p, 'action', None) == 'check':
+            if p.check_action == 'status':
+                result = query.query(p.db, 'check', p.id, p.at, p.scenario)
+            else:
+                data = json.loads(Path(p.file).read_text(encoding='utf-8'))
+                if not isinstance(data,dict):
+                    raise ValueError('json_object_required')
+                result = commands.execute(p.db, f'support check {p.check_action}', data)
         elif getattr(p,'action',None) in ('status','batch-status'):
             result = query.query(p.db, 'batch' if p.action=='batch-status' else p.group, p.id,p.at,p.scenario)
         else:

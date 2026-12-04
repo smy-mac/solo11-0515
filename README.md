@@ -15,7 +15,7 @@ python3 -B -m bridge --db "$scratch/ledger.sqlite" grout status --id D1
 python3 -B -m bridge --db "$scratch/ledger.sqlite" support status --id S1
 ```
 
-`init` 可重复执行，SQLite `user_version` 为模式版本。`seed` 只登记定义，要求空训练库。`fixtures` 中的 `tendon-seed.json`、`grout-seed.json`、`support-seed.json` 可分别用于空库实训。`linked-seed.json` 将三个子系统联办。定义文件包含标定时间窗、分段几何、出口规则、支承容量和具名矩阵行列。
+`init` 可重复执行，SQLite `user_version` 为模式版本。`seed` 只登记定义，要求空训练库。`fixtures` 中的 `tendon-seed.json`、`grout-seed.json`、`support-seed.json` 可分别用于空库实训。`linked-seed.json` 将三个子系统联办；`link-check-seed.json` 是临载查核专项小台账（见“临载查核”一节）。定义文件包含标定时间窗、分段几何、出口规则、支承容量和具名矩阵行列。
 
 `grout batch-status --id B1` 查询浆批及试样。`history` 列出按发生次序排列的请求、报送和冻结裁定。`status`、`batch-status`、`history` 支持 `--at MINUTE` 查看指定分钟末的台账，默认使用最新事件分钟。使用自定义场景时可传 `--scenario ID`。查询 JSON 包含单位、规则及矩阵版本、实绩、证据引用、判定与原因。
 
@@ -36,6 +36,8 @@ python3 -B -m bridge --db "$scratch/ledger.sqlite" support status --id S1
 | `grout finish` | `duct` | `{"duct":"D1"}` |
 | `support load` | `stage`、`column`、`action`（`add` 或 `remove`）、`value`、`receipt` | `{"stage":"S1","column":"beam","action":"add","value":60,"receipt":"w1"}` |
 | `support observe` | `stage`、`reactions` 分支反力，可选 `displacements` 梁段位移与 `replaces` 原观测 ID | `{"stage":"S1","reactions":{"A":24,"B":16,"C":20},"displacements":{"beam":"1/2"}}` |
+| `support check open` | `stage`、`check`（可选，默认用请求键）、`columns`（至多四个临载列；每列给非负区间 `[下限,上限]` 或单个上限值）、可选 `weighable`（本次点秤工位可称列） | `{"stage":"S1","check":"CK1","columns":{"X":[0,2],"Y":[0,4],"Z":[0,4]},"weighable":["X"]}` |
+| `support check weigh` | `check`、`column`、`weight`（点秤测得该列当前总重，N）、`receipt`，可选 `stage`、`weighable` | `{"stage":"S1","check":"CK1","column":"X","weight":1,"receipt":"scale-X-1"}` |
 | `support transfer plan` | `stage`、`support` | `{"stage":"S1","support":"C"}` |
 | `support transfer confirm` | `stage`、`support`、`generation`、`receipt`、`witness`，可选 `plan`、`reactions`、`displacements` | `{"stage":"S1","support":"C","generation":1,"receipt":"r1","witness":"现场见证","plan":"plan-C","reactions":{"A":34,"B":26}}` |
 | `support reinstall` | `stage`、`support`、`generation`（复装前代次）、`receipt`、`witness` | `{"stage":"S1","support":"C","generation":1,"receipt":"i1","witness":"复装见证"}` |
@@ -60,6 +62,28 @@ python3 -B -m bridge --db "$scratch/ledger.sqlite" support status --id S1
 
 注入份额按完全混合定义分摊各口出浆。累计输入减排出等于留置。充填依赖各指定口的当前合格连续样段及残余空腔。成熟依赖现存份额的龄期及同批膨胀证据。支承矩阵按实际在场集合及列名联接。外荷载列系数和为 1，钢束内力列系数和为 0。预核与移交核验当前反力、所需钢束与孔道成熟条件。
 
+## 临载查核
+
+反力台账读数与台账反力对不上时，`support check open` 开一份临载查核，用同一组非负“漏记量”解释全部在位支承的读数；查核是只读分析加查核记录，**不改荷载、不替换反力观测，也不产生卸架许可**，改账由班组另行办理。
+
+- **基线口径**：查核以已锁实绩计算基线，沿用 `bridge/reactions.py` 的在位矩阵、实荷载和反力观测口径，引用实际采用的矩阵版本、锁定证据（如 `T1` 的 `anchor_slip`）和反力观测 ID。缺少必要矩阵输入（例如 T1 尚未锁定、基线缺力）、反力观测已过时（签名与当前基线不一致）或读数未覆盖当前全部在位支承时，入口返回 `refused / check_baseline_not_ready` 并在 `blockers` 中逐项指出缺什么，不把那部分误差分给临载列。
+- **模型与结论**：`columns` 指定至多四个 `stage.temporary` 列，每列给出非负可能漏记区间（N，接受整数、十进制字符串或 `a/b` 有理字符串）。设变量 `d_c` 为各列漏记量，按锁定矩阵把 `Σ 系数·d_c` 同时加到各支承基线反力上，并逐支沿用 `stage.tolerance` 偏差容许量。求解用精确分数枚举活动约束顶点，输出每列当前可行上下界（约分文本）、合计区间和至少两组能复算全部读数的解释（含预测反力与残差）。结论分三类持久化：`no_solution`（无解，并给出无法由这些列改变的支承诊断）、`multiple`（仍有多个解释）、`unique`（各列漏记量已唯一确定）。分数输入与贴容差边界的结果按 `Fraction` 精确复算。
+- **点秤建议**：多解时 `recommendation` 只从本次 `weighable`（默认全部查核列）中选一个当前可行区间仍非退化的列。默认策略 `decisive_then_width_then_order`：优先“存在一次点秤读数即可让整组模型唯一”的列，其次可行区间宽度，最后按查核列次序确定性兜底；候选列的区间、宽度、是否可一次定责和理由都随当前可行解释与称量条件重算，不按样例列名写死。
+- **补交回执**：`support check weigh` 以具名 `receipt` 把点秤结果补到已开查核；约束值为“该次称量总重 − 查核基线中该列账面量”。与已采信证据相容的回执被采信并收窄区间、刷新结论与建议；使模型无解的回执保存为 `conflict` 回执供复核，当前结论仍只按已采信证据出具。同一具名回执或同一请求键重放不重复改变证据（走台账既有的请求/回执去重）。
+- **基线冻结**：开查核时钉住阶段 `source/source_time` 与基线荷载快照。称量期间若有人经正常 `support load` 入口加过重量（即使随后撤回原账面量），旧查核标记 `frozen_load_changed`，新称量返回 `refused / check_baseline_load_changed` 且不接纳；旧结论仍可经 `support check status --id CK` 或 `support status --id S1` 的 `checks` 回看。
+
+`fixtures/link-check-seed.json` 是从 `linked-seed.json` 改出的实训小台账：梁重 60 N 由 A/B/C 均分（各 20 N），T1 系数为 `1/4、-1/4、0`，按正常张拉锚固流程实锁到 `T=16` N 后基线反力为 A=24、B=16、C=20；临载为 X、Y、Z 三列且都只向 B 传力，账面量均为 0，查核区间 X `[0,2]`、Y/Z `[0,4]`，容差 0。报 `24,20,20` 时查核得三列漏记合计恰为 4 N 且多解，默认建议先称可单独解释全部偏差的 Y；限定只可先称 X 时建议 X，X 称得 1 N 后 Y/Z 上界均收窄到 3 N；随后 Y=4 N 与 X=1 冲突（回执留档、结论维持 X=1、Y+Z=3），再交 Y=3 N 即确定 `(X,Y,Z)=(1,3,0)`。改报 `25,19,20` 则无解，诊断指向 A：X/Y/Z 无论怎样分摊都改变不了 A 的反力。完整回归见 `test_link_check.py`。
+
+```sh
+scratch=$(mktemp -d /tmp/bridge-check.XXXXXX)
+python3 -B -m bridge --db "$scratch/ledger.sqlite" init
+python3 -B -m bridge --db "$scratch/ledger.sqlite" seed --file fixtures/link-check-seed.json
+# …按 test_link_check.py 的顺序办理梁重、T1 四级张拉/评估/锁定与 support observe…
+python3 -B -m bridge --db "$scratch/ledger.sqlite" support check open --file check-open.json
+python3 -B -m bridge --db "$scratch/ledger.sqlite" support check weigh --file scale-x.json
+python3 -B -m bridge --db "$scratch/ledger.sqlite" support check status --id CK1
+```
+
 ## 演示与验证
 
 `demo --case NAME` 为每个分支创建独立临时库，输出逐步裁定及最终台账。演示和测试数据库随临时目录清理。
@@ -79,4 +103,4 @@ python3 -B -m bridge --db "$scratch/ledger.sqlite" support status --id S1
 | `python3 -B -m bridge demo --case forming` | 0 |
 | `python3 -B -m bridge demo --case remeasure` | 0 |
 | `python3 -B -m bridge demo --case partial-release` | 0 |
-| `python3 -B -m unittest`（8 项） | 0 |
+| `python3 -B -m unittest`（18 项：`test_bridge.py` 8 项、`test_link_check.py` 10 项） | 0 |

@@ -40,8 +40,16 @@ def query(path, group, key=None, at=None, scenario='training'):
             result.update(stage=stage, present=active, comparison=reactions.compare(l,stage,calculation,stage['observation']),
                           loads=linked(l,'load_event','stage',key), releases=linked(l,'release_step','stage',key),
                           observations=linked(l,'reaction_observation','stage',key),
+                          checks=reactions.checks_for_stage(l,stage),
                           gates=release.gates(l,stage,at), plans=[{**r,'state':release.plan_state(l,stage,r)}
                           for r in linked(l,'transfer_plan','stage',key)])
-        field = {'tendon':'tendon','grout':'duct','batch':'batch','support':'stage'}[group]
-        result['events'] = [r for r in history if r['payload'].get(field) == key]
+        elif group == 'check':
+            check = l.need('load_check', key)
+            stage = l.need('construction_stage', check['stage'])
+            result.update(check=reactions.check_view(l, check, stage))
+        field = {'tendon':'tendon','grout':'duct','batch':'batch','support':'stage','check':'stage'}[group]
+        if group == 'check':
+            result['events'] = [r for r in history if r['payload'].get('check') == key]
+        else:
+            result['events'] = [r for r in history if r['payload'].get(field) == key]
         return result

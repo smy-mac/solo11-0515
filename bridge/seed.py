@@ -99,8 +99,44 @@ def seed(path, data):
                       flow=bounds(v['flow']), gap=minute(v['gap']), chain='0', chain_evidence=[]), new=True)
         for item in d.get('stages', []):
             stage(l, item)
+        for item in d.get('units', []):
+            unit(l, item)
         db.commit()
     return {'category': 'ok', 'scenario': scenario}
+
+
+def unit(l, item):
+    """Enroll one named reusable support and bind an in-place unit to a generation."""
+    uid = name(item['id'])
+    require_unique_unit(l, uid)
+    rated = positive(item['rated'])
+    location = name(item.get('location', 'stock'))
+    pickup_order = minute(item.get('pickup_order', 10 ** 9))
+    row = dict(id=uid, rated=rated, location=location, pickup_order=pickup_order,
+               state='available', binding=None, assignment=None)
+    initial = item.get('initial')
+    if initial is not None:
+        stage_id, support = name(initial['stage']), name(initial['support'])
+        stage_row = l.need('construction_stage', stage_id)
+        if support not in stage_row.get('turnover', []):
+            raise ValueError('unit_initial_position_not_managed')
+        ident = f'{stage_id}/{support}'
+        presence = l.need('support_presence', ident)
+        if not presence['present'] or presence.get('unit'):
+            raise ValueError('unit_initial_binding_conflict')
+        generation = minute(initial.get('generation', presence['generation']))
+        if generation != presence['generation']:
+            raise ValueError('unit_initial_generation_mismatch')
+        row.update(state='installed',
+                   binding={'stage': stage_id, 'support': support, 'generation': generation})
+        presence['unit'] = uid
+        l.put('support_presence', ident, presence)
+    l.put('support_unit', uid, row, new=True)
+
+
+def require_unique_unit(l, uid):
+    if l.get('support_unit', uid) is not None:
+        raise ValueError('duplicate_unit_identity')
 
 
 def stage(l, item):
@@ -111,6 +147,9 @@ def stage(l, item):
         raise ValueError('invalid_support_sets')
     if not set(target) <= set(initial):
         raise ValueError('unknown_target_support')
+    turnover = unique(item.get('turnover', []))
+    if not set(turnover) <= set(capacities):
+        raise ValueError('turnover_position_unknown')
     weights = {name(k): q(v, 0) for k, v in item['weights'].items()}
     temporary = unique(item['temporary'])
     gates = {name(k): bounds(v) for k, v in item.get('tendons', {}).items()}
@@ -122,7 +161,7 @@ def stage(l, item):
         l.need('duct', d)
     rule = dict(id=key, version=version, initial=initial, target=target, order=order,
                 weights=weights, temporary=temporary, tendons=gates, ducts=ducts,
-                tolerance=q(item['tolerance'], 0))
+                turnover=turnover, tolerance=q(item['tolerance'], 0))
     l.put('rule_version', 'stage:'+key, rule, new=True)
     l.put('construction_stage', key, {**rule, 'state': 'open', 'loads': dict.fromkeys(temporary, '0'),
           'observation': None, 'source': None, 'anomaly': None}, new=True)

@@ -1,0 +1,149 @@
+{
+  "scenario": "training",
+  "stages": [
+    {
+      "id": "S1",
+      "version": "v1",
+      "initial": ["A", "B", "C"],
+      "target": ["A"],
+      "order": ["C", "B"],
+      "capacities": {
+        "A": 65,
+        "B": 65,
+        "C": 65
+      },
+      "turnover": ["C"],
+      "tolerance": 1,
+      "weights": {
+        "beam": 60
+      },
+      "temporary": [
+        "temporary"
+      ],
+      "tendons": {},
+      "ducts": [],
+      "matrices": [
+        {
+          "id": "M1-ABC",
+          "version": "v1",
+          "rows": {
+            "A": {
+              "beam": "1/3",
+              "temporary": 0
+            },
+            "B": {
+              "beam": "1/3",
+              "temporary": 0
+            },
+            "C": {
+              "beam": "1/3",
+              "temporary": 1
+            }
+          }
+        },
+        {
+          "id": "M1-AB",
+          "version": "v1",
+          "rows": {
+            "A": {
+              "beam": "1/2",
+              "temporary": 0
+            },
+            "B": {
+              "beam": "1/2",
+              "temporary": 1
+            }
+          }
+        },
+        {
+          "id": "M1-A",
+          "version": "v1",
+          "rows": {
+            "A": {
+              "beam": 1,
+              "temporary": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "S2",
+      "version": "v1",
+      "initial": ["A", "B", "C"],
+      "target": ["A"],
+      "order": ["C", "B"],
+      "capacities": {
+        "A": 65,
+        "B": 65,
+        "C": 65
+      },
+      "turnover": ["C"],
+      "tolerance": 1,
+      "weights": {
+        "beam": 90
+      },
+      "temporary": [
+        "temporary"
+      ],
+      "tendons": {},
+      "ducts": [],
+      "matrices": [
+        {
+          "id": "M2-ABC",
+          "version": "v1",
+          "rows": {
+            "A": {
+              "beam": "1/6",
+              "temporary": 0
+            },
+            "B": {
+              "beam": "1/6",
+              "temporary": 0
+            },
+            "C": {
+              "beam": "2/3",
+              "temporary": 1
+            }
+          }
+        },
+        {
+          "id": "M2-AB",
+          "version": "v1",
+          "rows": {
+            "A": {
+              "beam": "1/2",
+              "temporary": 0
+            },
+            "B": {
+              "beam": "1/2",
+              "temporary": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "units": [
+    {
+      "id": "X",
+      "rated": 65,
+      "location": "dispatch-point",
+      "pickup_order": 1,
+      "initial": {
+        "stage": "S2",
+        "support": "C"
+      }
+    },
+    {
+      "id": "Y",
+      "rated": 45,
+      "location": "rack-R2",
+      "pickup_order": 2,
+      "initial": {
+        "stage": "S1",
+        "support": "C"
+      }
+    }
+  ]
+}

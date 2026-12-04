@@ -1,4 +1,6 @@
 """Named matrix joins and measured reaction comparison."""
+from fractions import Fraction
+
 from .storage import linked, name, q, receipt, require, sample_order
 
 
@@ -6,13 +8,59 @@ def present(l, stage):
     return {r['id']: r['generation'] for r in linked(l, 'support_presence', 'stage', stage['id']) if r['present']}
 
 
-def capacity(l, stage, support):
+def position_capacity(l, stage, support):
     return q(l.need('support', f'{stage["id"]}/{support}')['capacity'])
+
+
+def turnover_managed(stage, support):
+    return support in stage.get('turnover', [])
+
+
+def installed_unit(l, stage, support):
+    """The named physical unit bound to a present turnover-managed position."""
+    if not turnover_managed(stage, support):
+        return None
+    presence = l.get('support_presence', f'{stage["id"]}/{support}')
+    if not presence or not presence.get('present'):
+        return None
+    unit_id = presence.get('unit')
+    if not unit_id:
+        return None
+    unit = l.get('support_unit', unit_id)
+    binding = unit.get('binding') or {} if unit else {}
+    if (unit and unit.get('state') == 'installed'
+            and binding.get('stage') == stage['id'] and binding.get('support') == support
+            and binding.get('generation') == presence['generation']):
+        return unit
+    return None
+
+
+def capacity(l, stage, support):
+    unit = installed_unit(l, stage, support)
+    if unit is not None:
+        # In-service limit is the rating of the unit actually installed.
+        return q(unit['rated'])
+    return position_capacity(l, stage, support)
+
+
+def capacity_limit(l, stage, support):
+    """Governing limit with provenance for calculation and measured checks."""
+    position = position_capacity(l, stage, support)
+    unit = installed_unit(l, stage, support)
+    if unit is not None:
+        return {'limit': q(unit['rated']), 'position_capacity': position,
+                'source': 'unit', 'unit': unit['id']}
+    return {'limit': position, 'position_capacity': position,
+            'source': 'position', 'unit': None}
+
+
+def _limit_view(info):
+    return {k: (str(v) if isinstance(v, Fraction) else v) for k, v in info.items()}
 
 
 def calculate(l, stage, supports):
     result = dict(status='unknown', reasons=[], version=stage['version'], supports=supports,
-                  reactions={}, columns={}, force_evidence={})
+                  reactions={}, columns={}, force_evidence={}, limits={})
     matrices = [m for m in linked(l, 'matrix_version', 'stage', stage['id']) if set(m['rows']) == set(supports)]
     if len(matrices) != 1:
         result['reasons'].append('missing_matrix' if not matrices else 'matrix_version_conflict')
@@ -35,10 +83,13 @@ def calculate(l, stage, supports):
     if sum(rs.values()) != sum(v for k,v in values.items() if k not in stage['tendons']):
         raise ArithmeticError('reaction_conservation')
     for s, value in rs.items():
+        info = capacity_limit(l, stage, s)
+        result['limits'][s] = _limit_view(info)
         if value < 0:
             result['reasons'].append(f'negative_reaction:{s}')
-        elif value > capacity(l, stage, s):
-            result['reasons'].append(f'over_capacity:{s}')
+        elif value > info['limit']:
+            code = 'over_unit_capacity' if info['source'] == 'unit' else 'over_capacity'
+            result['reasons'].append(f'{code}:{s}')
     result['status'] = 'outside' if result['reasons'] else 'ok'
     return result
 
@@ -50,6 +101,7 @@ def signature(stage, calculation):
 
 def compare(l, stage, calculation, observation):
     result = {**calculation, 'reasons': list(calculation['reasons']), 'observation': observation}
+    result['limits'] = {s: dict(info) for s, info in calculation.get('limits', {}).items()}
     if not observation or observation['signature'] != signature(stage, calculation):
         result['reasons'].append('missing_current_observation' if not observation else 'stale_observation')
         result['status'] = 'unknown' if result['status'] == 'ok' else result['status']
@@ -63,10 +115,14 @@ def compare(l, stage, calculation, observation):
     deviations = {}
     for s, raw in actual.items():
         value = q(raw)
+        info = capacity_limit(l, stage, s)
+        result['limits'][s] = _limit_view(info)
         if value < 0:
             outside.append(f'negative_observation:{s}')
-        elif value > capacity(l, stage, s):
-            outside.append(f'observation_over_capacity:{s}')
+        elif value > info['limit']:
+            code = ('observation_over_unit_capacity' if info['source'] == 'unit'
+                    else 'observation_over_capacity')
+            outside.append(f'{code}:{s}')
         if s in calculation['reactions']:
             deviations[s] = abs(value-q(calculation['reactions'][s]))
             if deviations[s] > q(stage['tolerance']):

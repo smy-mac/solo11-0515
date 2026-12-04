@@ -1,0 +1,201 @@
+{
+  "seed": "support-turnover-seed.json",
+  "actions": [
+    {
+      "command": "support load",
+      "payload": {
+        "request": "t1",
+        "minute": 0,
+        "seq": 1,
+        "stage": "S1",
+        "column": "beam",
+        "action": "add",
+        "value": 60,
+        "receipt": "w-s1-beam"
+      },
+      "expect": "ok"
+    },
+    {
+      "command": "support observe",
+      "payload": {
+        "request": "t2",
+        "minute": 0,
+        "seq": 2,
+        "stage": "S1",
+        "reactions": {"A": 20, "B": 20, "C": 20}
+      },
+      "expect": "ok"
+    },
+    {
+      "command": "support transfer plan",
+      "payload": {
+        "request": "t3",
+        "minute": 0,
+        "seq": 3,
+        "stage": "S1",
+        "support": "C"
+      },
+      "expect": "ok"
+    },
+    {
+      "command": "support transfer confirm",
+      "payload": {
+        "request": "t4",
+        "minute": 0,
+        "seq": 4,
+        "stage": "S1",
+        "support": "C",
+        "generation": 1,
+        "plan": "t3",
+        "reactions": {"A": 30, "B": 30},
+        "witness": "witness remove Y from S1",
+        "receipt": "rel-Y-s1"
+      },
+      "expect": "ok"
+    },
+    {
+      "command": "support load",
+      "payload": {
+        "request": "t5",
+        "minute": 0,
+        "seq": 5,
+        "stage": "S2",
+        "column": "beam",
+        "action": "add",
+        "value": 90,
+        "receipt": "w-s2-beam"
+      },
+      "expect": "ok"
+    },
+    {
+      "command": "support observe",
+      "payload": {
+        "request": "t6",
+        "minute": 0,
+        "seq": 6,
+        "stage": "S2",
+        "reactions": {"A": 15, "B": 15, "C": 60}
+      },
+      "expect": "ok"
+    },
+    {
+      "command": "support transfer plan",
+      "payload": {
+        "request": "t7",
+        "minute": 0,
+        "seq": 7,
+        "stage": "S2",
+        "support": "C"
+      },
+      "expect": "ok"
+    },
+    {
+      "command": "support transfer confirm",
+      "payload": {
+        "request": "t8",
+        "minute": 0,
+        "seq": 8,
+        "stage": "S2",
+        "support": "C",
+        "generation": 1,
+        "plan": "t7",
+        "reactions": {"A": 45, "B": 45},
+        "witness": "witness remove X from S2",
+        "receipt": "rel-X-s2"
+      },
+      "expect": "ok"
+    },
+    {
+      "command": "support dispatch",
+      "payload": {
+        "request": "t9",
+        "minute": 0,
+        "seq": 9,
+        "items": [
+          {"stage": "S1", "support": "C"},
+          {"stage": "S2", "support": "C"}
+        ]
+      },
+      "expect": "ok"
+    },
+    {
+      "command": "support reinstall",
+      "payload": {
+        "request": "t10",
+        "minute": 0,
+        "seq": 10,
+        "stage": "S1",
+        "support": "C",
+        "generation": 1,
+        "dispatch": "t9",
+        "unit": "Y",
+        "receipt": "install-Y-s1",
+        "witness": "witness install Y"
+      },
+      "expect": "ok"
+    },
+    {
+      "command": "support observe",
+      "payload": {
+        "request": "t11",
+        "minute": 0,
+        "seq": 11,
+        "stage": "S1",
+        "reactions": {"A": 20, "B": 20, "C": 20}
+      },
+      "expect": "ok"
+    },
+    {
+      "command": "support load",
+      "payload": {
+        "request": "t12",
+        "minute": 0,
+        "seq": 12,
+        "stage": "S1",
+        "column": "temporary",
+        "action": "add",
+        "value": 30,
+        "receipt": "temp-30"
+      },
+      "expect": "ok"
+    },
+    {
+      "command": "support observe",
+      "payload": {
+        "request": "t13",
+        "minute": 0,
+        "seq": 13,
+        "stage": "S1",
+        "reactions": {"A": 20, "B": 20, "C": 50}
+      },
+      "expect": "ok"
+    },
+    {
+      "command": "support transfer plan",
+      "payload": {
+        "request": "t14",
+        "minute": 0,
+        "seq": 14,
+        "stage": "S1",
+        "support": "C"
+      },
+      "expect": "refused",
+      "reason": "current_reactions_unverified"
+    },
+    {
+      "command": "support transfer confirm",
+      "payload": {
+        "request": "t15",
+        "minute": 0,
+        "seq": 15,
+        "stage": "S1",
+        "support": "C",
+        "generation": 2,
+        "reactions": {"A": 30, "B": 60},
+        "witness": "witness remove Y under anomaly",
+        "receipt": "rel-Y-over"
+      },
+      "expect": "ok"
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 """Release permissions and irreversible witnessed changes in presence."""
-from . import filling, reactions
+from . import filling, reactions, turnover
 from .storage import linked, minute, name, q, receipt, require, window
 
 
@@ -79,6 +79,8 @@ def confirm(l, p):
         reasons.append('release_outside_open_stage')
     prior_anomaly = stage['anomaly']
     presence.update(present=False, release=l.request)
+    returned_unit = turnover.release_unit(l, presence, stage, s, generation,
+                                          l.request, p['receipt'])
     l.put('support_presence', key, presence)
     stage.update(source=l.request, source_time=[p['minute'], p['seq']], observation=None)
     # Partial or misplaced reports still belong to the witnessed receipt.
@@ -96,6 +98,7 @@ def confirm(l, p):
         stage.update(state='paused', anomaly=l.request)
     reactions.save(l, stage)
     row = dict(id=l.request, stage=stage['id'], support=s, generation=generation, present=current,
+               unit=returned_unit,
                plan=planned['id'] if matching else None, receipt=p['receipt'], witness=p['witness'],
                status='released_with_anomaly' if reasons else 'released', reasons=reasons,
                comparison=comparison, prior_anomaly=prior_anomaly, version=stage['version'])
@@ -106,15 +109,23 @@ def confirm(l, p):
 def reinstall(l, p):
     stage = reactions.stage_for(l, p)
     witness(p)
-    key = f'{stage["id"]}/{name(p["support"])}'
+    s = name(p['support'])
+    key = f'{stage["id"]}/{s}'
     row = l.need('support_presence', key)
     require(stage['state'] != 'closed' and not row['present'] and minute(p['generation']) == row['generation'],
             'reinstall_requires_absent_generation')
-    row.update(present=True, generation=row['generation']+1, installation=l.request)
+    unit_id = turnover.verify_reinstall(l, p, stage, row)
+    new_generation = row['generation'] + 1
+    row.update(present=True, generation=new_generation, installation=l.request)
+    if unit_id:
+        row['unit'] = unit_id
     l.put('support_presence', key, row)
+    if unit_id:
+        turnover.mark_installed(l, p['dispatch'], unit_id, stage['id'], s,
+                                new_generation, l.request)
     stage.update(source=l.request, source_time=[p['minute'], p['seq']], observation=None)
     reactions.save(l, stage)
-    return {**row, 'state': stage['state'], 'version': stage['version']}
+    return {**row, 'state': stage['state'], 'version': stage['version'], 'unit': unit_id}
 
 
 def reconcile(l, p):

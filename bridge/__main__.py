@@ -34,6 +34,10 @@ def parser():
             batch.add_argument('--at',type=int)
             batch.add_argument('--scenario',default='training')
         if group == 'support':
+            unit_status = actions.add_parser('unit-status')
+            unit_status.add_argument('--id', required=True)
+            unit_status.add_argument('--at', type=int)
+            unit_status.add_argument('--scenario', default='training')
             transfer = actions.add_parser('transfer').add_subparsers(dest='transfer',required=True)
             for verb in ('plan','confirm'):
                 transfer.add_parser(verb).add_argument('--file',required=True)
@@ -52,8 +56,14 @@ def main():
             result = demo.run(p.case)
         elif p.group == 'history':
             result = query.query(p.db,'history',at=p.at,scenario=p.scenario)
-        elif getattr(p,'action',None) in ('status','batch-status'):
-            result = query.query(p.db, 'batch' if p.action=='batch-status' else p.group, p.id,p.at,p.scenario)
+        elif getattr(p,'action',None) in ('status','batch-status','unit-status'):
+            if p.action == 'batch-status':
+                group = 'batch'
+            elif p.action == 'unit-status':
+                group = 'support-unit'
+            else:
+                group = p.group
+            result = query.query(p.db, group, p.id, p.at, p.scenario)
         else:
             data = json.loads(Path(p.file).read_text(encoding='utf-8'))
             if not isinstance(data,dict):

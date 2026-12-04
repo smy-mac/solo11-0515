@@ -1,6 +1,6 @@
 """Evidence and as-of-minute ledger views."""
 from contextlib import closing
-from . import batches, filling, reactions, release
+from . import batches, filling, reactions, release, turnover
 from .storage import Ledger, connect, minute, linked
 
 UNITS = dict(force='N', length='mm', displacement='mm', elongation='mm', slip='mm', area='mm²',
@@ -40,8 +40,19 @@ def query(path, group, key=None, at=None, scenario='training'):
             result.update(stage=stage, present=active, comparison=reactions.compare(l,stage,calculation,stage['observation']),
                           loads=linked(l,'load_event','stage',key), releases=linked(l,'release_step','stage',key),
                           observations=linked(l,'reaction_observation','stage',key),
+                          support_units=l.all('support_unit'),
+                          dispatches=[d for d in l.all('support_dispatch')
+                                      if any(it['stage'] == key for it in d['items'])],
                           gates=release.gates(l,stage,at), plans=[{**r,'state':release.plan_state(l,stage,r)}
                           for r in linked(l,'transfer_plan','stage',key)])
-        field = {'tendon':'tendon','grout':'duct','batch':'batch','support':'stage'}[group]
-        result['events'] = [r for r in history if r['payload'].get(field) == key]
+        elif group == 'support-unit':
+            result.update(turnover.unit_chain(l, key))
+        field = {'tendon':'tendon','grout':'duct','batch':'batch','support':'stage'}.get(group)
+        result['events'] = [r for r in history if field and r['payload'].get(field) == key]
+        if group == 'support-unit':
+            result['events'] = [r for r in history
+                                if r['command'] in ('support dispatch', 'support issue',
+                                                    'support allocate', 'support reinstall',
+                                                    'support transfer confirm')
+                                and key in str(r['payload'])]
         return result

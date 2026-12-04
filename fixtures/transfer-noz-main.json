@@ -1,0 +1,45 @@
+{
+  "seed": "transfer-noz-seed.json",
+  "actions": [
+    {
+      "command": "support load",
+      "payload": {
+        "request": "n1",
+        "minute": 0,
+        "seq": 1,
+        "stage": "S1",
+        "column": "beam",
+        "action": "add",
+        "value": 60,
+        "receipt": "rn1"
+      },
+      "expect": "ok"
+    },
+    {
+      "command": "support observe",
+      "payload": {
+        "request": "n2",
+        "minute": 0,
+        "seq": 2,
+        "stage": "S1",
+        "reactions": {
+          "A": 45,
+          "B": 45,
+          "C": 20
+        }
+      },
+      "expect": "ok"
+    },
+    {
+      "command": "support transfer route",
+      "payload": {
+        "request": "n3",
+        "minute": 0,
+        "seq": 3,
+        "stage": "S1"
+      },
+      "expect": "refused",
+      "reason": "transfer_route_impossible"
+    }
+  ]
+}

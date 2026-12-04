@@ -36,6 +36,8 @@ python3 -B -m bridge --db "$scratch/ledger.sqlite" support status --id S1
 | `grout finish` | `duct` | `{"duct":"D1"}` |
 | `support load` | `stage`、`column`、`action`（`add` 或 `remove`）、`value`、`receipt` | `{"stage":"S1","column":"beam","action":"add","value":60,"receipt":"w1"}` |
 | `support observe` | `stage`、`reactions` 分支反力，可选 `displacements` 梁段位移与 `replaces` 原观测 ID | `{"stage":"S1","reactions":{"A":24,"B":16,"C":20},"displacements":{"beam":"1/2"}}` |
+| `support transfer route` | `stage`，可选 `transfer`（单定义时省略） | `{"stage":"S1"}` |
+| `support transfer move` | `stage`、`block`、`source`、`target`、`receipt`、`witness`，可选 `route` | `{"stage":"S1","block":"Q","source":"east","target":"Z","receipt":"m1","witness":"现场见证"}` |
 | `support transfer plan` | `stage`、`support` | `{"stage":"S1","support":"C"}` |
 | `support transfer confirm` | `stage`、`support`、`generation`、`receipt`、`witness`，可选 `plan`、`reactions`、`displacements` | `{"stage":"S1","support":"C","generation":1,"receipt":"r1","witness":"现场见证","plan":"plan-C","reactions":{"A":34,"B":26}}` |
 | `support reinstall` | `stage`、`support`、`generation`（复装前代次）、`receipt`、`witness` | `{"stage":"S1","support":"C","generation":1,"receipt":"i1","witness":"复装见证"}` |
@@ -60,6 +62,16 @@ python3 -B -m bridge --db "$scratch/ledger.sqlite" support status --id S1
 
 注入份额按完全混合定义分摊各口出浆。累计输入减排出等于留置。充填依赖各指定口的当前合格连续样段及残余空腔。成熟依赖现存份额的龄期及同批膨胀证据。支承矩阵按实际在场集合及列名联接。外荷载列系数和为 1，钢束内力列系数和为 0。预核与移交核验当前反力、所需钢束与孔道成熟条件。
 
+## 配重倒运放行
+
+阶段定义可携带 `transfers`：登记具名配重（固定 `weight`、`initial`、`final`）、单块允许搬运边 `edges`（每条为两个临载列名）以及必须腾空的位置 `vacate`。登记位置必须属于阶段 `temporary` 列，每处最多容纳一块；登记时各配重重量直接计入初始列，之后普通 `support load` 仍可操作未受管理的列，但对受管理列的增删一律以 `column_managed_by_transfer` 拒绝。未登记 `transfers` 的阶段沿用原有临载规则。
+
+`support transfer route` 只在矩阵唯一、必需荷载齐备且当前观测合格时放行。它在当前支承集合下穷举每次只搬一块、满足占用与反力容量的完整路线，路线终点须让所有 `vacate` 位置（含借用暂存位）腾空。存在多条可行路线时采用唯一默认决策：逐落位取按支承名排序的字典序最小反力向量，即优先压低最吃重支承的反力、保住结构余量这一现场利益；申请人无需指定计算模式，决策依据随路线回执的 `decision` 留存。签发只落台账路线，不移动任何荷载；矩阵、输入或合格观测不足，或不存在走得通的路线时分别拒绝。
+
+`support transfer move` 按路线次序接收具名见证落位：同一事务内迁出原列、计入目标列并保存回执与 `load_event`；物理回执重放（含重开数据库后换请求键）返回原裁定，不重复迁载。每次落位后阶段观测清空，下一步必须取得落位后状态的合格观测；落位投影反力超限以 `transfer_step_reactions_unacceptable` 拒绝，已见证落位不可撤销，排除器材并补测后可从当前位置续办而无需重做。
+
+启用清场要求后，`support transfer plan` 在现有当前实测与拆后理论反力裁定之外，再加一道清场闸门：任一 `vacate` 位置仍实际占用即返回 `transfer_clearance_incomplete`。`support status` 的 `transfer_routes`、`transfer_moves`、`transfer_clearance` 可核对路线、落位回执与待腾空位置。
+
 ## 演示与验证
 
 `demo --case NAME` 为每个分支创建独立临时库，输出逐步裁定及最终台账。演示和测试数据库随临时目录清理。
@@ -79,4 +91,6 @@ python3 -B -m bridge --db "$scratch/ledger.sqlite" support status --id S1
 | `python3 -B -m bridge demo --case forming` | 0 |
 | `python3 -B -m bridge demo --case remeasure` | 0 |
 | `python3 -B -m bridge demo --case partial-release` | 0 |
-| `python3 -B -m unittest`（8 项） | 0 |
+| `python3 -B -m bridge demo --case transfer-pass` | 0 |
+| `python3 -B -m bridge demo --case transfer-noz` | 0 |
+| `python3 -B -m unittest`（14 项） | 0 |

@@ -1,0 +1,151 @@
+{
+  "scenario": "training",
+  "stages": [
+    {
+      "id": "S1",
+      "version": "v1",
+      "initial": [
+        "A",
+        "B",
+        "C"
+      ],
+      "target": [
+        "A",
+        "B"
+      ],
+      "order": [
+        "C"
+      ],
+      "capacities": {
+        "A": 60,
+        "B": 60,
+        "C": 60
+      },
+      "tolerance": 1,
+      "weights": {
+        "beam": 60
+      },
+      "temporary": [
+        "west",
+        "east",
+        "X",
+        "Y",
+        "Z",
+        "gear"
+      ],
+      "tendons": {},
+      "ducts": [],
+      "matrices": [
+        {
+          "id": "M-ABC",
+          "version": "v1",
+          "rows": {
+            "A": {
+              "beam": "1/3",
+              "west": 0,
+              "east": 1,
+              "X": 1,
+              "Y": 0,
+              "Z": "1/2",
+              "gear": 1
+            },
+            "B": {
+              "beam": "1/3",
+              "west": 1,
+              "east": 0,
+              "X": 0,
+              "Y": 1,
+              "Z": "1/2",
+              "gear": 0
+            },
+            "C": {
+              "beam": "1/3",
+              "west": 0,
+              "east": 0,
+              "X": 0,
+              "Y": 0,
+              "Z": 0,
+              "gear": 0
+            }
+          }
+        },
+        {
+          "id": "M-AB",
+          "version": "v1",
+          "rows": {
+            "A": {
+              "beam": "1/2",
+              "west": 0,
+              "east": 1,
+              "X": 1,
+              "Y": 0,
+              "Z": "1/2",
+              "gear": 1
+            },
+            "B": {
+              "beam": "1/2",
+              "west": 1,
+              "east": 0,
+              "X": 0,
+              "Y": 1,
+              "Z": "1/2",
+              "gear": 0
+            }
+          }
+        }
+      ],
+      "transfers": [
+        {
+          "id": "clear-decks",
+          "vacate": [
+            "west",
+            "east",
+            "Z"
+          ],
+          "blocks": [
+            {
+              "id": "P",
+              "weight": 25,
+              "initial": "west",
+              "final": "X",
+              "edges": [
+                [
+                  "west",
+                  "X"
+                ],
+                [
+                  "west",
+                  "Z"
+                ],
+                [
+                  "Z",
+                  "X"
+                ]
+              ]
+            },
+            {
+              "id": "Q",
+              "weight": 25,
+              "initial": "east",
+              "final": "Y",
+              "edges": [
+                [
+                  "east",
+                  "Y"
+                ],
+                [
+                  "east",
+                  "Z"
+                ],
+                [
+                  "Z",
+                  "Y"
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

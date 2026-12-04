@@ -1,5 +1,5 @@
 """Release permissions and irreversible witnessed changes in presence."""
-from . import filling, reactions
+from . import filling, reactions, transfer
 from .storage import linked, minute, name, q, receipt, require, window
 
 
@@ -47,6 +47,8 @@ def plan(l, p):
     require(current['status'] == 'ok', 'current_reactions_unverified', current=current)
     target = reactions.calculate(l, stage, {k:g for k,g in present.items() if k != s})
     require(target['status'] == 'ok', 'target_reactions_unacceptable', target=target)
+    blocked = transfer.clearance(stage)
+    require(not blocked, 'transfer_clearance_incomplete', occupied=blocked)
     checks = gates(l, stage, p['minute'])
     require(all(v['ok'] for v in checks.values()), 'stage_gates_unsatisfied', gates=checks)
     row = dict(id=l.request, stage=stage['id'], support=s, generation=present[s], stamp=stamp(l, stage, calc),

@@ -35,7 +35,7 @@ def parser():
             batch.add_argument('--scenario',default='training')
         if group == 'support':
             transfer = actions.add_parser('transfer').add_subparsers(dest='transfer',required=True)
-            for verb in ('plan','confirm'):
+            for verb in ('plan','confirm','route','move'):
                 transfer.add_parser(verb).add_argument('--file',required=True)
     return main
 

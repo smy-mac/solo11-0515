@@ -66,7 +66,7 @@ def _exact(value):
 ENTITIES = '''scenario rule_version tendon jack_calibration tension_step elongation_observation
 anchor_slip tendon_unload grout_batch grout_specimen duct vent injection_event retained_share
 outflow support construction_stage beam matrix_version support_presence load_event
-reaction_observation release_step transfer_plan'''.split()
+reaction_observation release_step transfer_route transfer_move transfer_plan'''.split()
 
 
 def connect(path):

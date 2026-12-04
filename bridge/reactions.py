@@ -82,6 +82,13 @@ def stage_for(l, p):
     return l.need('construction_stage', p['stage'])
 
 
+def managed_columns(stage):
+    managed = set()
+    for definition in stage.get('transfers', []):
+        managed.update(definition['managed'])
+    return managed
+
+
 def save(l, stage):
     l.put('construction_stage', stage['id'], stage)
 
@@ -98,6 +105,7 @@ def load(l, p):
         loads[col] = value
     else:
         require(col in stage['temporary'] and action in ('add','remove') and value > 0, 'invalid_temporary_load_event')
+        require(col not in managed_columns(stage), 'column_managed_by_transfer')
         balance = q(loads[col]) + (value if action == 'add' else -value)
         require(balance >= 0, 'load_not_present')
         loads[col] = balance

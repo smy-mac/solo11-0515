@@ -120,11 +120,22 @@ def stage(l, item):
         l.need('tendon', t)
     for d in ducts:
         l.need('duct', d)
+    transfers, managed, block_positions, initial_loads = [], set(), {}, dict.fromkeys(temporary, q(0))
+    for definition in item.get('transfers', []):
+        transfer = build_transfer(definition, temporary)
+        if any(t['id'] == transfer['id'] for t in transfers):
+            raise ValueError('duplicate_identity')
+        transfers.append(transfer)
+        managed.update(transfer['managed'])
+        block_positions.update(transfer['block_positions'])
+        for block in transfer['blocks']:
+            initial_loads[block['initial']] += q(block['weight'])
     rule = dict(id=key, version=version, initial=initial, target=target, order=order,
                 weights=weights, temporary=temporary, tendons=gates, ducts=ducts,
-                tolerance=q(item['tolerance'], 0))
+                tolerance=q(item['tolerance'], 0), transfers=transfers)
     l.put('rule_version', 'stage:'+key, rule, new=True)
-    l.put('construction_stage', key, {**rule, 'state': 'open', 'loads': dict.fromkeys(temporary, '0'),
+    l.put('construction_stage', key, {**rule, 'state': 'open', 'loads': initial_loads,
+          'block_positions': block_positions, 'active_route': None,
           'observation': None, 'source': None, 'anomaly': None}, new=True)
     for s, capacity in capacities.items():
         ident = f'{key}/{s}'
@@ -147,3 +158,49 @@ def stage(l, item):
         l.put('matrix_version', f'{key}/{matrix["id"]}', matrix, new=True)
     if len(sets) < 2:
         raise ValueError('two_support_matrices_required')
+
+
+def build_transfer(item, temporary):
+    key = name(item['id'])
+    blocks, positions, managed = [], set(), set()
+    unique([b['id'] for b in item['blocks']])
+    origins = set()
+    for raw in item['blocks']:
+        bid, start, finish = name(raw['id']), name(raw['initial']), name(raw['final'])
+        weight = positive(raw['weight'])
+        if start not in temporary or finish not in temporary or start == finish:
+            raise ValueError('invalid_transfer_position')
+        edges = []
+        for edge in raw['edges']:
+            if not isinstance(edge, list) or len(edge) != 2:
+                raise ValueError('invalid_transfer_edge')
+            pair = (name(edge[0]), name(edge[1]))
+            if any(pos not in temporary for pos in pair):
+                raise ValueError('invalid_transfer_edge')
+            if pair not in edges:
+                edges.append(pair)
+        adjacency = {}
+        for src, dst in edges:
+            adjacency.setdefault(src, set()).add(dst)
+        seen, stack = {start}, [start]
+        while stack:
+            for dst in adjacency.get(stack.pop(), ()):  # depth-first reachability walk
+                if dst not in seen:
+                    seen.add(dst)
+                    stack.append(dst)
+        if finish not in seen:
+            raise ValueError('transfer_final_unreachable')
+        if start in origins:
+            raise ValueError('duplicate_transfer_origin')
+        origins.add(start)
+        block = dict(id=bid, weight=weight, initial=start, final=finish, edges=edges)
+        blocks.append(block)
+        positions.update([start, finish, *(pos for pair in edges for pos in pair)])
+    vacate = unique(item['vacate'])
+    if not vacate or any(pos not in positions for pos in vacate):
+        raise ValueError('invalid_transfer_vacate')
+    if any(any(b['final'] == pos for b in blocks) for pos in vacate):
+        raise ValueError('transfer_vacate_includes_final')
+    managed.update(positions)
+    return dict(id=key, blocks=blocks, vacate=vacate, managed=sorted(managed),
+                block_positions={b['initial']: b['id'] for b in blocks})

@@ -1,0 +1,188 @@
+{
+  "seed": "transfer-seed.json",
+  "actions": [
+    {
+      "command": "support load",
+      "payload": {
+        "request": "e1",
+        "minute": 0,
+        "seq": 1,
+        "stage": "S1",
+        "column": "beam",
+        "action": "add",
+        "value": 60,
+        "receipt": "r1"
+      },
+      "expect": "ok"
+    },
+    {
+      "command": "support observe",
+      "payload": {
+        "request": "e2",
+        "minute": 0,
+        "seq": 2,
+        "stage": "S1",
+        "reactions": {
+          "A": 45,
+          "B": 45,
+          "C": 20
+        }
+      },
+      "expect": "ok"
+    },
+    {
+      "command": "support transfer plan",
+      "payload": {
+        "request": "e3",
+        "minute": 0,
+        "seq": 3,
+        "stage": "S1",
+        "support": "C"
+      },
+      "expect": "refused",
+      "reason": "transfer_clearance_incomplete"
+    },
+    {
+      "command": "support load",
+      "payload": {
+        "request": "e4",
+        "minute": 0,
+        "seq": 4,
+        "stage": "S1",
+        "column": "west",
+        "action": "remove",
+        "value": 1,
+        "receipt": "r4"
+      },
+      "expect": "refused",
+      "reason": "column_managed_by_transfer"
+    },
+    {
+      "command": "support transfer route",
+      "payload": {
+        "request": "e5",
+        "minute": 0,
+        "seq": 5,
+        "stage": "S1"
+      },
+      "expect": "ok"
+    },
+    {
+      "command": "support transfer move",
+      "payload": {
+        "request": "e6",
+        "minute": 1,
+        "seq": 1,
+        "stage": "S1",
+        "block": "Q",
+        "source": "east",
+        "target": "Z",
+        "receipt": "m1",
+        "witness": "deck witness"
+      },
+      "expect": "ok"
+    },
+    {
+      "command": "support transfer move",
+      "payload": {
+        "request": "e7",
+        "minute": 1,
+        "seq": 2,
+        "stage": "S1",
+        "block": "P",
+        "source": "west",
+        "target": "X",
+        "receipt": "m-stale",
+        "witness": "deck witness"
+      },
+      "expect": "refused",
+      "reason": "transfer_requires_qualified_observation"
+    },
+    {
+      "command": "support observe",
+      "payload": {
+        "request": "e8",
+        "minute": 2,
+        "seq": 1,
+        "stage": "S1",
+        "reactions": {
+          "A": "32.5",
+          "B": "57.5",
+          "C": 20
+        }
+      },
+      "expect": "ok"
+    },
+    {
+      "command": "support transfer move",
+      "payload": {
+        "request": "e9",
+        "minute": 2,
+        "seq": 2,
+        "stage": "S1",
+        "block": "P",
+        "source": "west",
+        "target": "X",
+        "receipt": "m2",
+        "witness": "deck witness"
+      },
+      "expect": "ok"
+    },
+    {
+      "command": "support observe",
+      "payload": {
+        "request": "e10",
+        "minute": 3,
+        "seq": 1,
+        "stage": "S1",
+        "reactions": {
+          "A": "57.5",
+          "B": "32.5",
+          "C": 20
+        }
+      },
+      "expect": "ok"
+    },
+    {
+      "command": "support transfer move",
+      "payload": {
+        "request": "e11",
+        "minute": 3,
+        "seq": 2,
+        "stage": "S1",
+        "block": "Q",
+        "source": "Z",
+        "target": "Y",
+        "receipt": "m3",
+        "witness": "deck witness"
+      },
+      "expect": "ok"
+    },
+    {
+      "command": "support observe",
+      "payload": {
+        "request": "e12",
+        "minute": 4,
+        "seq": 1,
+        "stage": "S1",
+        "reactions": {
+          "A": 45,
+          "B": 45,
+          "C": 20
+        }
+      },
+      "expect": "ok"
+    },
+    {
+      "command": "support transfer plan",
+      "payload": {
+        "request": "e13",
+        "minute": 4,
+        "seq": 2,
+        "stage": "S1",
+        "support": "C"
+      },
+      "expect": "ok"
+    }
+  ]
+}

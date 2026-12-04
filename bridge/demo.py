@@ -5,7 +5,7 @@ from pathlib import Path
 from . import commands, query, seed, storage
 
 CASES = ('tendon-pass','tendon-hold','grout-pass','grout-hold','support-pass','support-hold',
-         'forming','remeasure','partial-release')
+         'forming','remeasure','partial-release','transfer-pass','transfer-noz')
 FIXTURES = Path(__file__).resolve().parent.parent / 'fixtures'
 
 

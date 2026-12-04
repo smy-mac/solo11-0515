@@ -1,10 +1,17 @@
 """Evidence and as-of-minute ledger views."""
 from contextlib import closing
-from . import batches, filling, reactions, release
+from . import batches, filling, reactions, release, transfer
 from .storage import Ledger, connect, minute, linked
 
 UNITS = dict(force='N', length='mm', displacement='mm', elongation='mm', slip='mm', area='mm²',
              pressure='MPa', modulus='MPa', mass='g', volume='mL', time='min', stiffness='N/mm')
+
+
+def route_state(l, stage, route, moves):
+    done = len([m for m in moves if m['route'] == route['id']])
+    if done:
+        return 'completed' if done == len(route['steps']) else f'active:{done}'
+    return route['state']
 
 
 def query(path, group, key=None, at=None, scenario='training'):
@@ -37,9 +44,13 @@ def query(path, group, key=None, at=None, scenario='training'):
             stage = l.need('construction_stage',key)
             active = reactions.present(l,stage)
             calculation = reactions.calculate(l,stage,active)
+            routes = linked(l,'transfer_route','stage',key)
+            moves = linked(l,'transfer_move','stage',key)
             result.update(stage=stage, present=active, comparison=reactions.compare(l,stage,calculation,stage['observation']),
                           loads=linked(l,'load_event','stage',key), releases=linked(l,'release_step','stage',key),
                           observations=linked(l,'reaction_observation','stage',key),
+                          transfer_routes=[{**r,'state':route_state(l,stage,r,moves)} for r in routes],
+                          transfer_moves=moves, transfer_clearance=transfer.clearance(stage),
                           gates=release.gates(l,stage,at), plans=[{**r,'state':release.plan_state(l,stage,r)}
                           for r in linked(l,'transfer_plan','stage',key)])
         field = {'tendon':'tendon','grout':'duct','batch':'batch','support':'stage'}[group]

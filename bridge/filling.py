@@ -27,7 +27,8 @@ def totals(l, d):
     return dict(input=volume_in, output=volume_out, retained=retained, void=q(d['volume'])-retained)
 
 
-def inject(l, p):
+def prepare(l, p):
+    """Duct-side gates shared by direct injection and hose-fed intake."""
     d = mutable(l, p)
     receipt(p)
     start, end = map(minute, p['interval'])
@@ -44,25 +45,36 @@ def inject(l, p):
     if d['tendon']:
         lock = l.need('tendon', d['tendon']).get('lock')
         require(lock and (lock['minute'], lock['seq']) < (start, start_seq), 'tendon_lock_required')
-    b = l.need('grout_batch', p['batch'])
-    require((b['mixed'], b['seq']) < (start, start_seq) and end <= b['expires'], 'batch_outside_life')
-    require(b['ratio_ok'], 'batch_off_ratio')
+    return d, start, end, start_seq, idx, lock
+
+
+def check_batch(l, b, start, start_seq, end):
+    """Ratio, applicable flow specimen, and life over the intake window."""
+    require((b['mixed'], b['seq']) < (start, start_seq) and end <= b['expires'],
+            'batch_outside_life', batch=b['id'])
+    require(b['ratio_ok'], 'batch_off_ratio', batch=b['id'])
     tests = batches.qualified(l, b, 'flow', start, start_seq)
-    require(tests, 'qualified_flow_specimen_required')
+    require(tests, 'qualified_flow_specimen_required', batch=b['id'])
+    return tests
+
+
+def intake(l, p, d, portions, start, end, idx, lock, **extra):
+    """Record one intake of mixed portions and spread actual outflow over all shares."""
     pressure = q(p['pressure'], 0)
     require(window(pressure, d['pressure']), 'pressure_outside_window')
-    incoming = q(p['input'], 0)
     reported = p['outlets']
     require(set(reported) <= set(d['vents']), 'unknown_vent')
     outputs = {key: dict(volume=q(v['volume'], 0), flow=q(v['flow'], 0) if v.get('flow') is not None else None)
                for key, v in reported.items()}
     old = shares(l, d)
-    share = dict(id=l.request, duct=d['id'], batch=b['id'], end=end, volume=incoming,
-                 mature_at=end+b['rule']['maturity'], version=b['version'])
+    incoming = sum((volume for _, volume, _ in portions), q(0))
+    fresh = [dict(id=l.request if len(portions) == 1 else f'{l.request}/{b["id"]}', duct=d['id'],
+                  batch=b['id'], end=end, volume=volume, mature_at=end+b['rule']['maturity'],
+                  version=b['version']) for b, volume, _ in portions]
     mixed = incoming + sum(q(s['volume']) for s in old)
     out = sum((v['volume'] for v in outputs.values()), q(0))
     require(out <= mixed and mixed-out <= q(d['volume']), 'volume_outside_bounds')
-    for s in [*old, share]:
+    for s in [*old, *fresh]:
         fraction = q(s['volume'])/mixed if mixed else q(0)
         remaining = fraction*(mixed-out)
         for key, v in outputs.items():
@@ -85,11 +97,22 @@ def inject(l, p):
         l.put('vent', f'{d["id"]}/{v["id"]}', v)
     d.update(last_end=end, work_index=idx, state='filling')
     l.put('duct', d['id'], d)
-    row = dict(id=l.request, duct=d['id'], work=p['work'], batch=b['id'], interval=[start,end],
-               input=incoming, output=out, outlets=outputs, pressure=pressure, receipt=p['receipt'],
-               flow_specimen=tests[-1]['id'], lock=lock['id'] if lock else None, version=d['version'])
+    row = dict(id=l.request, duct=d['id'], work=p['work'], interval=[start, end], input=incoming,
+               output=out, outlets=outputs, pressure=pressure, receipt=p['receipt'],
+               lock=lock['id'] if lock else None, version=d['version'], **extra)
     l.put('injection_event', l.request, row, new=True)
-    return {**row, **totals(l, d), 'sample_input': incoming, 'sample_output': out, 'state': d['state']}
+    return row
+
+
+def inject(l, p):
+    d, start, end, start_seq, idx, lock = prepare(l, p)
+    b = l.need('grout_batch', p['batch'])
+    tests = check_batch(l, b, start, start_seq, end)
+    incoming = q(p['input'], 0)
+    row = intake(l, p, d, [(b, incoming, tests)], start, end, idx, lock,
+                 batch=b['id'], flow_specimen=tests[-1]['id'])
+    return {**row, **totals(l, d), 'sample_input': incoming, 'sample_output': row['output'],
+            'state': d['state']}
 
 
 def interrupt(l, p):

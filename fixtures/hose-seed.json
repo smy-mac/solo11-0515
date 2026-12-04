@@ -1,0 +1,139 @@
+{
+  "scenario": "training",
+  "batch_rules": [
+    {
+      "id": "recipe",
+      "version": "v1",
+      "ratio": [
+        "1/2",
+        "1/2"
+      ],
+      "flow": [
+        3,
+        5
+      ],
+      "expansion": [
+        0,
+        1
+      ],
+      "life": 5,
+      "maturity": 5
+    }
+  ],
+  "ducts": [
+    {
+      "id": "D1",
+      "version": "v1",
+      "tendon": null,
+      "segments": [
+        {
+          "id": "d1",
+          "length": 6,
+          "area": 1000
+        }
+      ],
+      "work": [
+        "w1"
+      ],
+      "pressure": [
+        1,
+        3
+      ],
+      "void_limit": 2,
+      "vents": [
+        {
+          "id": "last",
+          "minimum": 2,
+          "flow": [
+            3,
+            5
+          ],
+          "gap": 1
+        }
+      ]
+    },
+    {
+      "id": "D2",
+      "version": "v1",
+      "tendon": null,
+      "segments": [
+        {
+          "id": "d2",
+          "length": 6,
+          "area": 1000
+        }
+      ],
+      "work": [
+        "w1"
+      ],
+      "pressure": [
+        1,
+        3
+      ],
+      "void_limit": 2,
+      "vents": [
+        {
+          "id": "last",
+          "minimum": 2,
+          "flow": [
+            3,
+            5
+          ],
+          "gap": 1
+        }
+      ]
+    }
+  ],
+  "stages": [
+    {
+      "id": "S1",
+      "version": "v1",
+      "initial": [
+        "A",
+        "B"
+      ],
+      "target": [
+        "A"
+      ],
+      "order": [
+        "B"
+      ],
+      "capacities": {
+        "A": 100,
+        "B": 100
+      },
+      "tolerance": 1,
+      "weights": {
+        "beam": 40
+      },
+      "temporary": [],
+      "tendons": {},
+      "ducts": [
+        "D2"
+      ],
+      "matrices": [
+        {
+          "id": "M-AB",
+          "version": "v1",
+          "rows": {
+            "A": {
+              "beam": "1/2"
+            },
+            "B": {
+              "beam": "1/2"
+            }
+          }
+        },
+        {
+          "id": "M-A",
+          "version": "v1",
+          "rows": {
+            "A": {
+              "beam": 1
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

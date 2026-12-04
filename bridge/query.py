@@ -26,10 +26,13 @@ def query(path, group, key=None, at=None, scenario='training'):
                           slips=linked(l,'anchor_slip','tendon',key), unloads=linked(l,'tendon_unload','tendon',key))
         elif group == 'grout':
             d = l.need('duct', key)
-            ids = {r['batch'] for r in linked(l,'injection_event','duct',key)}
+            ids = {b for r in linked(l,'injection_event','duct',key)
+                   for b in (r.get('batches') or [r.get('batch')]) if b}
             result.update(duct=filling.status(l,d,at), injections=linked(l,'injection_event','duct',key),
                           outflows=linked(l,'outflow','duct',key),
                           batches=[batches.status(l,l.need('grout_batch',b),at) for b in sorted(ids)])
+        elif group == 'hose':
+            result.update(hose=l.need('hose', key), strokes=linked(l,'hose_stroke','hose',key))
         elif group == 'batch':
             result.update(batch=batches.status(l,l.need('grout_batch',key),at),
                           specimens=linked(l,'grout_specimen','batch',key))
@@ -42,6 +45,6 @@ def query(path, group, key=None, at=None, scenario='training'):
                           observations=linked(l,'reaction_observation','stage',key),
                           gates=release.gates(l,stage,at), plans=[{**r,'state':release.plan_state(l,stage,r)}
                           for r in linked(l,'transfer_plan','stage',key)])
-        field = {'tendon':'tendon','grout':'duct','batch':'batch','support':'stage'}[group]
+        field = {'tendon':'tendon','grout':'duct','batch':'batch','support':'stage','hose':'hose'}[group]
         result['events'] = [r for r in history if r['payload'].get(field) == key]
         return result

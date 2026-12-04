@@ -33,6 +33,10 @@ def parser():
             batch.add_argument('--id',required=True)
             batch.add_argument('--at',type=int)
             batch.add_argument('--scenario',default='training')
+            hose = actions.add_parser('hose-status')
+            hose.add_argument('--id',required=True)
+            hose.add_argument('--at',type=int)
+            hose.add_argument('--scenario',default='training')
         if group == 'support':
             transfer = actions.add_parser('transfer').add_subparsers(dest='transfer',required=True)
             for verb in ('plan','confirm'):
@@ -52,8 +56,9 @@ def main():
             result = demo.run(p.case)
         elif p.group == 'history':
             result = query.query(p.db,'history',at=p.at,scenario=p.scenario)
-        elif getattr(p,'action',None) in ('status','batch-status'):
-            result = query.query(p.db, 'batch' if p.action=='batch-status' else p.group, p.id,p.at,p.scenario)
+        elif getattr(p,'action',None) in ('status','batch-status','hose-status'):
+            view = {'batch-status':'batch','hose-status':'hose'}.get(p.action, p.group)
+            result = query.query(p.db, view, p.id,p.at,p.scenario)
         else:
             data = json.loads(Path(p.file).read_text(encoding='utf-8'))
             if not isinstance(data,dict):

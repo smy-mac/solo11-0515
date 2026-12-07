@@ -1,5 +1,5 @@
 """Public command dispatcher used by CLI, fixtures, and integration tests."""
-from . import anchorage, batches, filling, reactions, release, tension
+from . import anchorage, batches, filling, handover, reactions, release, tension
 from .storage import conflict, q, transact
 
 HANDLERS = {
@@ -10,6 +10,8 @@ HANDLERS = {
     'support load': reactions.load, 'support observe': reactions.observe,
     'support transfer plan': release.plan, 'support transfer confirm': release.confirm,
     'support reinstall': release.reinstall, 'support reconcile': release.reconcile, 'support close': release.close,
+    'handover check': handover.check_command, 'handover plan': handover.check_command,
+    'handover submit': handover.submit, 'handover signoff': handover.submit,
 }
 
 

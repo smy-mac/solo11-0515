@@ -3,7 +3,7 @@ import argparse
 import json
 import sqlite3
 from pathlib import Path
-from . import commands, demo, query, seed, storage
+from . import commands, demo, handover, query, seed, storage
 
 EXIT = {'ok':0, 'refused':3, 'conflict':4, 'retry':5}
 
@@ -37,12 +37,23 @@ def parser():
             transfer = actions.add_parser('transfer').add_subparsers(dest='transfer',required=True)
             for verb in ('plan','confirm'):
                 transfer.add_parser(verb).add_argument('--file',required=True)
+    handover_group = groups.add_parser('handover')
+    handover_actions = handover_group.add_subparsers(dest='action', required=True)
+    check = handover_actions.add_parser('check', aliases=['plan', 'batch-check'])
+    check.add_argument('--file', required=True)
+    check.add_argument('--at', type=int)
+    check.add_argument('--scenario', default='training')
+    submit = handover_actions.add_parser('submit', aliases=['sign', 'signoff'])
+    submit.add_argument('--file', required=True)
     return main
 
 
 def main():
     cli = parser()
     p = cli.parse_args()
+    if getattr(p, 'group', None) == 'handover':
+        p.action = {'plan': 'check', 'batch-check': 'check',
+                    'sign': 'submit', 'signoff': 'submit'}.get(p.action, p.action)
     if p.group != 'demo' and not p.db:
         cli.error('--db is required')
     try:
@@ -54,6 +65,12 @@ def main():
             result = query.query(p.db,'history',at=p.at,scenario=p.scenario)
         elif getattr(p,'action',None) in ('status','batch-status'):
             result = query.query(p.db, 'batch' if p.action=='batch-status' else p.group, p.id,p.at,p.scenario)
+        elif p.group == 'handover' and p.action == 'check':
+            data = json.loads(Path(p.file).read_text(encoding='utf-8'))
+            if p.at is not None:
+                data['at'] = p.at
+            data.setdefault('scenario', p.scenario)
+            result = handover.check_path(p.db, data)
         else:
             data = json.loads(Path(p.file).read_text(encoding='utf-8'))
             if not isinstance(data,dict):
